@@ -187,20 +187,20 @@ export const PerformanceChartCard: React.FC<PerformanceChartCardProps> = ({
           <div className="grid grid-cols-2 sm:flex sm:items-center space-x-0 sm:space-x-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs">
             <button
               onClick={() => setActiveChart('posts')}
-              className={`px-3 py-1.5 rounded-xl font-bold transition text-center ${
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all duration-150 text-center btn-tactile ${
                 activeChart === 'posts'
-                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
-                  : 'text-slate-700 hover:text-slate-950'
+                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                  : 'text-slate-700 hover:text-slate-950 hover:bg-white/70'
               }`}
             >
               Views 10 Video
             </button>
             <button
               onClick={() => setActiveChart('followers')}
-              className={`px-3 py-1.5 rounded-xl font-bold transition text-center ${
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all duration-150 text-center btn-tactile ${
                 activeChart === 'followers'
-                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
-                  : 'text-slate-700 hover:text-slate-950'
+                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                  : 'text-slate-700 hover:text-slate-950 hover:bg-white/70'
               }`}
             >
               Kurva Followers
@@ -212,24 +212,24 @@ export const PerformanceChartCard: React.FC<PerformanceChartCardProps> = ({
             <div className="grid grid-cols-3 sm:flex sm:items-center space-x-0 sm:space-x-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs">
               <button
                 onClick={() => setPeriod('7d')}
-                className={`px-2.5 py-1 rounded-xl transition text-center ${
-                  period === '7d' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs' : 'text-slate-700 hover:text-slate-950 font-bold'
+                className={`px-2.5 py-1 rounded-xl transition-all duration-150 text-center btn-bounce ${
+                  period === '7d' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs scale-105' : 'text-slate-700 hover:text-slate-950 font-bold'
                 }`}
               >
                 7H
               </button>
               <button
                 onClick={() => setPeriod('30d')}
-                className={`px-2.5 py-1 rounded-xl transition text-center ${
-                  period === '30d' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs' : 'text-slate-700 hover:text-slate-950 font-bold'
+                className={`px-2.5 py-1 rounded-xl transition-all duration-150 text-center btn-bounce ${
+                  period === '30d' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs scale-105' : 'text-slate-700 hover:text-slate-950 font-bold'
                 }`}
               >
                 30H
               </button>
               <button
                 onClick={() => setPeriod('all')}
-                className={`px-2.5 py-1 rounded-xl transition text-center ${
-                  period === 'all' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs' : 'text-slate-700 hover:text-slate-950 font-bold'
+                className={`px-2.5 py-1 rounded-xl transition-all duration-150 text-center btn-bounce ${
+                  period === 'all' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs scale-105' : 'text-slate-700 hover:text-slate-950 font-bold'
                 }`}
               >
                 Semua
@@ -239,24 +239,24 @@ export const PerformanceChartCard: React.FC<PerformanceChartCardProps> = ({
             <div className="grid grid-cols-3 sm:flex sm:items-center space-x-0 sm:space-x-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs">
               <button
                 onClick={() => setPostMetric('views')}
-                className={`px-2.5 py-1 rounded-xl transition text-center ${
-                  postMetric === 'views' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs' : 'text-slate-700 hover:text-slate-950 font-bold'
+                className={`px-2.5 py-1 rounded-xl transition-all duration-150 text-center btn-bounce ${
+                  postMetric === 'views' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs scale-105' : 'text-slate-700 hover:text-slate-950 font-bold'
                 }`}
               >
                 Views
               </button>
               <button
                 onClick={() => setPostMetric('likes')}
-                className={`px-2.5 py-1 rounded-xl transition text-center ${
-                  postMetric === 'likes' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs' : 'text-slate-700 hover:text-slate-950 font-bold'
+                className={`px-2.5 py-1 rounded-xl transition-all duration-150 text-center btn-bounce ${
+                  postMetric === 'likes' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs scale-105' : 'text-slate-700 hover:text-slate-950 font-bold'
                 }`}
               >
                 Likes
               </button>
               <button
                 onClick={() => setPostMetric('engagement')}
-                className={`px-2.5 py-1 rounded-xl transition text-center ${
-                  postMetric === 'engagement' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs' : 'text-slate-700 hover:text-slate-950 font-bold'
+                className={`px-2.5 py-1 rounded-xl transition-all duration-150 text-center btn-bounce ${
+                  postMetric === 'engagement' ? 'bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs scale-105' : 'text-slate-700 hover:text-slate-950 font-bold'
                 }`}
               >
                 ER%

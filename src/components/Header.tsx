@@ -49,12 +49,12 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
         <div className="flex items-center space-x-8">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#FFC72C] border-2 border-slate-900 flex items-center justify-center text-slate-950 shadow-[2px_2px_0px_#0f172a]">
-              <Sparkles className="w-4 h-4 fill-slate-950" />
+          <div className="flex items-center space-x-2.5 group cursor-pointer" onClick={() => onTabChange?.('dashboard')}>
+            <div className="w-9 h-9 rounded-xl bg-[#FFC72C] border-2 border-slate-900 flex items-center justify-center text-slate-950 shadow-[2px_2px_0px_#0f172a] group-hover:rotate-6 group-hover:scale-105 transition-all duration-200">
+              <Sparkles className="w-4 h-4 fill-slate-950 icon-wiggle" />
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-base font-black tracking-tight text-slate-900">TikTok Monitor</span>
+              <span className="text-base font-black tracking-tight text-slate-900 group-hover:text-amber-600 transition-colors">TikTok Monitor</span>
             </div>
           </div>
 
@@ -62,9 +62,9 @@ export const Header: React.FC<HeaderProps> = ({
           <nav className="hidden md:flex items-center space-x-1 bg-amber-50/70 p-1 rounded-2xl border-2 border-slate-900 text-xs font-bold shadow-[2px_2px_0px_#0f172a]">
             <button
               onClick={() => onTabChange?.('dashboard')}
-              className={`px-3.5 py-1.5 rounded-xl transition-all duration-150 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl transition-all duration-150 cursor-pointer btn-tactile ${
                 currentTab === 'dashboard'
-                  ? 'bg-slate-950 text-amber-300 shadow-xs font-black'
+                  ? 'bg-slate-950 text-amber-300 shadow-xs font-black scale-[1.02]'
                   : 'text-slate-700 hover:text-slate-950 hover:bg-white/70'
               }`}
             >
@@ -72,14 +72,14 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               onClick={() => onTabChange?.('posts')}
-              className={`px-3.5 py-1.5 rounded-xl transition-all duration-150 flex items-center space-x-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl transition-all duration-150 flex items-center space-x-1.5 cursor-pointer btn-tactile group ${
                 currentTab === 'posts'
-                  ? 'bg-slate-950 text-amber-300 shadow-xs font-black'
+                  ? 'bg-slate-950 text-amber-300 shadow-xs font-black scale-[1.02]'
                   : 'text-slate-700 hover:text-slate-950 hover:bg-white/70'
               }`}
             >
               <span>Postingan Terbaru</span>
-              <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-black ${
+              <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-black transition-transform duration-200 group-hover:scale-110 ${
                 currentTab === 'posts'
                   ? 'bg-[#FFC72C] text-slate-950'
                   : 'bg-amber-100 text-slate-900 border border-slate-900/40'
@@ -89,19 +89,19 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               onClick={() => onOpenSettings('accounts')}
-              className="px-3.5 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/80 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/80 transition-all duration-150 cursor-pointer btn-bounce"
             >
               Kelola Akun
             </button>
             <button
               onClick={() => onOpenSettings('usage')}
-              className="px-3.5 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/80 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/80 transition-all duration-150 cursor-pointer btn-bounce"
             >
               Biaya & Kuota
             </button>
             <button
               onClick={() => onOpenSettings('security')}
-              className="px-3.5 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/80 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/80 transition-all duration-150 cursor-pointer btn-bounce"
             >
               Perangkat
             </button>
@@ -113,21 +113,21 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Device Whitelisted Pill */}
           <button
             onClick={() => onOpenSettings('security')}
-            className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 hover:bg-emerald-200 border-2 border-slate-900 text-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition cursor-pointer"
+            className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 hover:bg-emerald-200 border-2 border-slate-900 text-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] transition-all duration-150 cursor-pointer btn-tactile group"
             title="Perangkat ini resmi terdaftar & terlindungi (Klik untuk kelola)"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 icon-wiggle" />
             <span className="text-[11px] font-mono font-black">{currentDevice.deviceId}</span>
           </button>
 
           {/* Apify Budget Pill */}
           <div
-            className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] text-xs font-bold"
+            className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50/50 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] transition-all duration-150 text-xs font-bold cursor-default"
             title={`Pemakaian Apify bulan ${usage.billingCycle}: ${formatCurrencyUsd(usage.totalChargedUsd)} / ${formatCurrencyUsd(config.monthlyBudgetCapUsd)}`}
           >
             <div className="w-12 h-2 bg-slate-100 border border-slate-900 rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full ${
+                className={`h-full rounded-full transition-all duration-500 ${
                   usage.isBudgetExceeded ? 'bg-rose-500' : usage.isNearWarning ? 'bg-amber-400' : 'bg-[#FFC72C]'
                 }`}
                 style={{ width: `${budgetPercent}%` }}
@@ -139,10 +139,10 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Mode Pill */}
-          <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] text-slate-900">
+          <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-50/40 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] text-slate-900 transition-all duration-150">
             {config.isMockMode ? (
               <>
-                <Database className="w-3.5 h-3.5 text-amber-500" />
+                <Database className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
                 <span className="text-amber-900 hidden md:inline font-bold">Demo</span>
               </>
             ) : (
@@ -156,15 +156,15 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Settings Button */}
           <button
             onClick={() => onOpenSettings()}
-            className="w-9 h-9 rounded-xl bg-white hover:bg-amber-50 text-slate-900 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center transition cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-white hover:bg-[#FFC72C] text-slate-900 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] flex items-center justify-center transition-all duration-150 cursor-pointer btn-tactile group"
             title="Pengaturan"
           >
-            <Settings className="w-4 h-4" />
+            <Settings className="w-4 h-4 icon-spin-hover" />
           </button>
 
           {/* User Profile Pill */}
-          <div className="hidden lg:flex items-center space-x-2 pl-1">
-            <div className="w-8 h-8 rounded-xl bg-slate-950 text-amber-300 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center justify-center text-xs font-black">
+          <div className="hidden lg:flex items-center space-x-2 pl-1 group cursor-default">
+            <div className="w-8 h-8 rounded-xl bg-slate-950 text-amber-300 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] group-hover:scale-105 group-hover:rotate-[-6deg] transition-all duration-200 flex items-center justify-center text-xs font-black">
               Z
             </div>
             <div className="text-left text-xs leading-tight">

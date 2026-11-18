@@ -296,14 +296,17 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#f4f6fb] text-slate-900 flex flex-col font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
-      {/* Dynamic Background Parallax Lighting (Reacts to PC & Mobile Scroll) */}
+      {/* Dynamic Background Ambient Glow (Reacts to Scroll & Drifts Smoothly) */}
       <div
-        className="fixed top-0 left-1/4 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-3xl pointer-events-none transition-transform duration-500 ease-out -z-10"
-        style={{ transform: `translate3d(0, ${scrollY * 0.12}px, 0)` }}
+        className="fixed top-0 left-1/4 w-[520px] h-[520px] bg-blue-500/6 rounded-full blur-3xl pointer-events-none transition-transform duration-700 ease-out -z-10 animate-ambient-1"
+        style={{ transform: `translate3d(0, ${scrollY * 0.1}px, 0)` }}
       />
       <div
-        className="fixed top-1/3 right-10 w-[420px] h-[420px] bg-indigo-500/5 rounded-full blur-3xl pointer-events-none transition-transform duration-700 ease-out -z-10"
+        className="fixed top-1/3 right-10 w-[440px] h-[440px] bg-amber-400/8 rounded-full blur-3xl pointer-events-none transition-transform duration-700 ease-out -z-10 animate-ambient-2"
         style={{ transform: `translate3d(0, ${-scrollY * 0.08}px, 0)` }}
+      />
+      <div
+        className="fixed bottom-10 left-10 w-[380px] h-[380px] bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -z-10 animate-ambient-1"
       />
 
       {/* Top Navbar */}
@@ -318,16 +321,16 @@ export const App: React.FC = () => {
         {/* Toast Notification */}
         {toastMessage && (
           <div
-            className={`fixed bottom-6 right-6 z-50 flex items-center space-x-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transition-all duration-300 animate-in fade-in slide-in-from-bottom-2 ${
+            className={`fixed bottom-6 right-6 z-50 flex items-center space-x-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transition-all duration-300 animate-scale-in ${
               toastMessage.type === 'success'
-                ? 'bg-white text-emerald-700 border-emerald-200 shadow-emerald-500/10'
-                : 'bg-white text-rose-700 border-rose-200 shadow-rose-500/10'
+                ? 'bg-white text-emerald-700 border-2 border-slate-900 shadow-[4px_4px_0px_#0f172a]'
+                : 'bg-white text-rose-700 border-2 border-slate-900 shadow-[4px_4px_0px_#0f172a]'
             }`}
           >
             {toastMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 animate-bounce" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 animate-bounce" />
             )}
             <span>{toastMessage.text}</span>
           </div>
@@ -337,25 +340,25 @@ export const App: React.FC = () => {
         <div className="flex md:hidden items-center p-1 bg-amber-50/90 border-2 border-slate-900 rounded-2xl shadow-[3px_3px_0px_#0f172a] text-xs font-bold w-full">
           <button
             onClick={() => handleTabChange('dashboard')}
-            className={`flex-1 py-2 rounded-xl transition text-center cursor-pointer ${
+            className={`flex-1 py-2 rounded-xl transition-all duration-150 text-center cursor-pointer btn-tactile ${
               currentNavTab === 'dashboard'
-                ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
-                : 'text-slate-700 hover:text-slate-950'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                : 'text-slate-700 hover:text-slate-950 hover:bg-amber-100/60'
             }`}
           >
             📊 Dashboard
           </button>
           <button
             onClick={() => handleTabChange('posts')}
-            className={`flex-1 py-2 rounded-xl transition flex items-center justify-center space-x-1.5 cursor-pointer ${
+            className={`flex-1 py-2 rounded-xl transition-all duration-150 flex items-center justify-center space-x-1.5 cursor-pointer btn-tactile ${
               currentNavTab === 'posts'
-                ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
-                : 'text-slate-700 hover:text-slate-950'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                : 'text-slate-700 hover:text-slate-950 hover:bg-amber-100/60'
             }`}
           >
             <span>🎬 Postingan Terbaru</span>
-            <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-black ${
-              currentNavTab === 'posts' ? 'bg-[#FFC72C] text-slate-950' : 'bg-amber-200 text-slate-900 border border-slate-900/40'
+            <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-black transition-transform duration-200 ${
+              currentNavTab === 'posts' ? 'bg-[#FFC72C] text-slate-950 scale-105' : 'bg-amber-200 text-slate-900 border border-slate-900/40'
             }`}>
               10
             </span>
@@ -387,10 +390,10 @@ export const App: React.FC = () => {
         ) : dashboardData ? (
           currentNavTab === 'posts' ? (
             /* Dedicated 10 Postingan Terbaru View */
-            <div key={`posts-${selectedAccountId}`} className="space-y-6">
+            <div key={`posts-${selectedAccountId}`} className="space-y-6 animate-page-enter">
               {/* Quick Summary Cards for 10 Posts */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a]">
+                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift animate-fade-in-up [animation-delay:40ms]">
                   <div className="text-[10px] font-black text-slate-500 uppercase">Total Views 10 Konten</div>
                   <div className="text-xl font-black text-slate-950 font-mono mt-0.5">
                     {formatCompactNumber(dashboardData.posts.slice(0, 10).reduce((sum, p) => sum + (p.current_play_count ?? 0), 0))}
@@ -398,7 +401,7 @@ export const App: React.FC = () => {
                   <div className="text-[10px] text-amber-700 font-bold mt-0.5">Akumulasi tayangan</div>
                 </div>
 
-                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a]">
+                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift animate-fade-in-up [animation-delay:80ms]">
                   <div className="text-[10px] font-black text-slate-500 uppercase">Total Likes 10 Konten</div>
                   <div className="text-xl font-black text-rose-600 font-mono mt-0.5">
                     {formatCompactNumber(dashboardData.posts.slice(0, 10).reduce((sum, p) => sum + (p.current_digg_count ?? 0), 0))}
@@ -406,7 +409,7 @@ export const App: React.FC = () => {
                   <div className="text-[10px] text-rose-700 font-bold mt-0.5">Suka terkumpul</div>
                 </div>
 
-                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a]">
+                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift animate-fade-in-up [animation-delay:120ms]">
                   <div className="text-[10px] font-black text-slate-500 uppercase">Rata-rata Views</div>
                   <div className="text-xl font-black text-amber-600 font-mono mt-0.5">
                     {formatCompactNumber(
@@ -418,7 +421,7 @@ export const App: React.FC = () => {
                   <div className="text-[10px] text-slate-500 font-medium mt-0.5">Per video sampel</div>
                 </div>
 
-                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a]">
+                <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift animate-fade-in-up [animation-delay:160ms]">
                   <div className="text-[10px] font-black text-slate-500 uppercase">Status Pantau</div>
                   <div className="text-sm font-black text-emerald-800 mt-1 flex items-center space-x-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -437,7 +440,7 @@ export const App: React.FC = () => {
             </div>
           ) : (
             /* Full Dashboard Overview */
-            <div key={selectedAccountId} className="space-y-6">
+            <div key={selectedAccountId} className="space-y-6 animate-page-enter">
               {/* 4-KPI Boltshift Metrics Row */}
               <ScrollReveal direction="up" duration={600} distance={20}>
                 <MetricsOverview
@@ -472,10 +475,10 @@ export const App: React.FC = () => {
       {showBackToTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-6 left-6 z-40 p-3 rounded-full bg-slate-900/90 hover:bg-blue-600 text-white shadow-xl backdrop-blur-xs transition-all duration-300 hover:scale-110 active:scale-95 animate-scale-in cursor-pointer"
+          className="fixed bottom-6 left-6 z-40 p-3.5 rounded-2xl bg-slate-950 hover:bg-[#FFC72C] hover:text-slate-950 text-amber-300 border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] hover:shadow-[4px_4px_0px_#0f172a] backdrop-blur-xs transition-all duration-200 btn-tactile btn-bounce animate-float cursor-pointer group"
           title="Kembali ke atas"
         >
-          <ChevronUp className="w-4 h-4" />
+          <ChevronUp className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-1" />
         </button>
       )}
 

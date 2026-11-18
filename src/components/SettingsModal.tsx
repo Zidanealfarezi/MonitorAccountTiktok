@@ -240,65 +240,69 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-      <div className="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 animate-fade-in overflow-hidden">
+      <div className="bg-white border-2 border-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-[6px_6px_0px_#0f172a] overflow-hidden animate-scale-in relative">
+        {/* Playful Top Strip */}
+        <div className="h-2 w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 border-b border-slate-900" />
+
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-6 py-4 border-b-2 border-slate-900 flex items-center justify-between bg-white">
           <div className="flex items-center space-x-2.5">
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
-              <Sliders className="w-5 h-5" />
+            <div className="p-2 bg-[#FFC72C] text-slate-950 border-2 border-slate-900 rounded-xl shadow-[2px_2px_0px_#0f172a]">
+              <Sliders className="w-5 h-5 icon-wiggle" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Pengaturan Sistem Monitoring</h3>
-              <p className="text-xs text-slate-400">Kelola akun, batas kuota Apify, dan kredensial API</p>
+              <h3 className="text-base font-black text-slate-900 tracking-tight">Pengaturan Sistem Monitoring</h3>
+              <p className="text-xs text-slate-500 font-medium">Kelola akun, batas kuota Apify, dan kredensial API</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            className="p-1.5 rounded-xl border-2 border-slate-900 text-slate-600 hover:text-slate-950 hover:bg-rose-100 shadow-[2px_2px_0px_#0f172a] transition-all btn-bounce"
+            title="Tutup pengaturan"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-slate-100 px-6 bg-slate-50/60 text-xs font-semibold">
+        {/* Tab Navigation (Neo-Brutalist Pill Tabs) */}
+        <div className="flex overflow-x-auto border-b-2 border-slate-900 px-4 sm:px-6 py-2 bg-amber-50/60 text-xs font-bold gap-1.5 scrollbar-none">
           <button
             onClick={() => setActiveTab('accounts')}
-            className={`py-3 px-3 border-b-2 transition ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile ${
               activeTab === 'accounts'
-                ? 'border-blue-600 text-blue-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
             Daftar Akun ({accounts.length})
           </button>
           <button
             onClick={() => setActiveTab('usage')}
-            className={`py-3 px-3 border-b-2 transition ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile ${
               activeTab === 'usage'
-                ? 'border-blue-600 text-blue-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
-            Buku Biaya & Kuota ({usage.billingCycle})
+            Buku Biaya ({usage.billingCycle})
           </button>
           <button
             onClick={() => setActiveTab('api')}
-            className={`py-3 px-3 border-b-2 transition ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile ${
               activeTab === 'api'
-                ? 'border-blue-600 text-blue-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
             API & Database
           </button>
           <button
             onClick={() => setActiveTab('security')}
-            className={`py-3 px-3 border-b-2 transition flex items-center space-x-1.5 ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile flex items-center space-x-1.5 ${
               activeTab === 'security'
-                ? 'border-blue-600 text-blue-600 font-bold'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -310,17 +314,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
           {/* TAB 1: ACCOUNTS */}
           {activeTab === 'accounts' && (
-            <div className="space-y-6">
+            <div className="space-y-6 animate-page-enter">
               {/* Add Account Form */}
-              <form onSubmit={handleAddAccount} className="bg-slate-50/70 border border-slate-200/80 p-4 rounded-2xl space-y-3">
-                <h4 className="font-semibold text-slate-800 flex items-center space-x-2">
-                  <UserPlus className="w-4 h-4 text-blue-600" />
+              <form onSubmit={handleAddAccount} className="bg-amber-50/60 border-2 border-slate-900 p-4 rounded-2xl space-y-3 shadow-[2px_2px_0px_#0f172a]">
+                <h4 className="font-black text-slate-900 flex items-center space-x-2">
+                  <UserPlus className="w-4 h-4 text-amber-700 icon-wiggle" />
                   <span>Tambah Akun TikTok Baru</span>
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
                       Username TikTok (tanpa @)
                     </label>
                     <input
@@ -328,11 +332,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       placeholder="e.g. intansuarkartika"
                       value={newUsername}
                       onChange={(e) => setNewUsername(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 font-mono"
+                      className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400 font-mono shadow-2xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
                       Nama Tampilan (Opsional)
                     </label>
                     <input
@@ -340,19 +344,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       placeholder="e.g. Intan Suar Kartika"
                       value={newDisplayName}
                       onChange={(e) => setNewDisplayName(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                     />
                   </div>
                 </div>
 
                 {accountError && (
-                  <p className="text-rose-500 text-[11px] font-medium">{accountError}</p>
+                  <p className="text-rose-600 text-[11px] font-bold animate-shake">{accountError}</p>
                 )}
 
-                <div className="flex justify-end">
+                <div className="flex justify-end pt-1">
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full transition shadow-xs"
+                    className="px-4 py-2 bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 font-black rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] transition-all cursor-pointer btn-tactile btn-shimmer"
                   >
                     Tambah ke Pantauan
                   </button>
@@ -361,31 +365,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Accounts List */}
               <div className="space-y-2">
-                <h4 className="font-semibold text-slate-800">Akun yang Sedang Dipantau</h4>
-                <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden bg-white">
+                <h4 className="font-black text-slate-900">Akun yang Sedang Dipantau</h4>
+                <div className="divide-y-2 divide-slate-100 border-2 border-slate-900 rounded-2xl overflow-hidden bg-white shadow-[2px_2px_0px_#0f172a]">
                   {accounts.map((acc) => (
-                    <div key={acc.id} className="p-3.5 flex items-center justify-between hover:bg-slate-50/70 transition">
+                    <div key={acc.id} className="p-3.5 flex items-center justify-between hover:bg-amber-50/40 transition group">
                       <div className="flex items-center space-x-3">
                         {acc.avatar_url ? (
-                          <img src={acc.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
+                          <img src={acc.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-900 group-hover:scale-105 transition-transform" />
                         ) : (
-                          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold">
+                          <div className="w-8 h-8 rounded-full bg-amber-100 border border-slate-900 flex items-center justify-center text-slate-900 font-black">
                             {acc.display_name.charAt(0)}
                           </div>
                         )}
                         <div>
-                          <div className="font-semibold text-slate-900">{acc.display_name}</div>
-                          <div className="text-[11px] font-mono text-blue-600">@{acc.username}</div>
+                          <div className="font-bold text-slate-900">{acc.display_name}</div>
+                          <div className="text-[11px] font-mono text-amber-700 font-bold">@{acc.username}</div>
                         </div>
                       </div>
 
                       <div className="flex items-center space-x-2">
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono font-medium">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-900 font-mono font-bold">
                           {acc.last_sync_at ? 'Tersinkron' : 'Belum Ada Data'}
                         </span>
                         <button
                           onClick={() => handleDeleteAccount(acc.id, acc.username)}
-                          className="p-1.5 text-slate-400 hover:text-rose-500 rounded-full transition"
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all cursor-pointer btn-bounce"
                           title="Hapus akun"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -400,38 +404,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* TAB 2: USAGE & LEDGER */}
           {activeTab === 'usage' && (
-            <div className="space-y-5">
+            <div className="space-y-5 animate-page-enter">
               {/* Cost Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="bg-slate-50/70 border border-slate-200/80 p-3.5 rounded-2xl">
-                  <div className="text-slate-500 text-[11px] mb-1">Total Pemakaian Bulan Ini</div>
-                  <div className="text-lg font-bold text-blue-600 font-mono">
+                <div className="bg-amber-50/60 border-2 border-slate-900 p-3.5 rounded-2xl shadow-[2px_2px_0px_#0f172a] card-tactile-lift">
+                  <div className="text-slate-600 font-bold text-[11px] mb-1">Total Pemakaian Bulan Ini</div>
+                  <div className="text-lg font-black text-slate-950 font-mono">
                     {formatCurrencyUsd(usage.totalChargedUsd)}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-1">Siklus: {usage.billingCycle}</div>
+                  <div className="text-[10px] text-amber-800 font-bold mt-1">Siklus: {usage.billingCycle}</div>
                 </div>
 
-                <div className="bg-slate-50/70 border border-slate-200/80 p-3.5 rounded-2xl">
-                  <div className="text-slate-500 text-[11px] mb-1">Batas Aplikasi (Cap)</div>
-                  <div className="text-lg font-bold text-slate-900 font-mono">
+                <div className="bg-amber-50/60 border-2 border-slate-900 p-3.5 rounded-2xl shadow-[2px_2px_0px_#0f172a] card-tactile-lift">
+                  <div className="text-slate-600 font-bold text-[11px] mb-1">Batas Aplikasi (Cap)</div>
+                  <div className="text-lg font-black text-slate-950 font-mono">
                     {formatCurrencyUsd(config.monthlyBudgetCapUsd)}
                   </div>
-                  <div className="text-[10px] text-amber-600 mt-1">Peringatan: {formatCurrencyUsd(config.warningThresholdUsd)}</div>
+                  <div className="text-[10px] text-amber-700 font-bold mt-1">Peringatan: {formatCurrencyUsd(config.warningThresholdUsd)}</div>
                 </div>
 
-                <div className="bg-slate-50/70 border border-slate-200/80 p-3.5 rounded-2xl">
-                  <div className="text-slate-500 text-[11px] mb-1">Kredit Apify Free Tier</div>
-                  <div className="text-lg font-bold text-emerald-600 font-mono">$5.00 / bln</div>
-                  <div className="text-[10px] text-slate-400 mt-1">Tarif scraper: $3/1.000 hasil</div>
+                <div className="bg-amber-50/60 border-2 border-slate-900 p-3.5 rounded-2xl shadow-[2px_2px_0px_#0f172a] card-tactile-lift">
+                  <div className="text-slate-600 font-bold text-[11px] mb-1">Kredit Apify Free Tier</div>
+                  <div className="text-lg font-black text-emerald-700 font-mono">$5.00 / bln</div>
+                  <div className="text-[10px] text-slate-500 font-medium mt-1">Tarif: $3 / 1.000 hasil</div>
                 </div>
               </div>
 
               {/* Usage Ledger Records */}
               <div className="space-y-2">
-                <h4 className="font-semibold text-slate-800">Catatan Pemakaian Apify (Usage Ledger)</h4>
-                <div className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white">
+                <h4 className="font-black text-slate-900">Catatan Pemakaian Apify (Usage Ledger)</h4>
+                <div className="border-2 border-slate-900 rounded-2xl overflow-hidden bg-white shadow-[2px_2px_0px_#0f172a]">
                   <table className="w-full text-left text-[11px]">
-                    <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                    <thead className="bg-amber-100/70 text-slate-900 uppercase font-black tracking-wider border-b-2 border-slate-900">
                       <tr>
                         <th className="py-2.5 px-3">Waktu (WIB)</th>
                         <th className="py-2.5 px-3">Akun</th>
@@ -439,36 +443,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <th className="py-2.5 px-3 text-right">Biaya Aktual</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 font-mono">
+                    <tbody className="divide-y-2 divide-slate-100 font-mono">
                       {ledger.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="py-4 text-center text-slate-400">
+                          <td colSpan={4} className="py-4 text-center text-slate-400 font-sans font-medium">
                             Belum ada entri catatan penggunaan
                           </td>
                         </tr>
                       ) : (
                         ledger.map((item) => (
-                          <tr key={item.id} className="hover:bg-slate-50/60">
+                          <tr key={item.id} className="hover:bg-amber-50/50 transition">
                             <td className="py-2.5 px-3 text-slate-700">
                               {formatDateWIB(item.created_at)}
                             </td>
-                            <td className="py-2.5 px-3 text-blue-600 font-semibold">
+                            <td className="py-2.5 px-3 text-amber-800 font-bold">
                               @{item.account_username}
                             </td>
                             <td className="py-2.5 px-3">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold ${
+                                className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold border border-slate-900 ${
                                   item.status === 'finalized'
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    ? 'bg-emerald-100 text-emerald-900'
                                     : item.status === 'reserved'
-                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    ? 'bg-amber-200 text-amber-950'
                                     : 'bg-slate-100 text-slate-600'
                                 }`}
                               >
                                 {item.status}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 text-right font-bold text-slate-900">
+                            <td className="py-2.5 px-3 text-right font-black text-slate-900">
                               {formatCurrencyUsd(item.final_charged_usd)}
                             </td>
                           </tr>
@@ -483,12 +487,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* TAB 3: API & DATABASE CONFIG */}
           {activeTab === 'api' && (
-            <form onSubmit={handleSaveConfig} className="space-y-4">
-              <div className="bg-slate-50/70 border border-slate-200/80 p-4 rounded-2xl space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
+            <form onSubmit={handleSaveConfig} className="space-y-4 animate-page-enter">
+              <div className="bg-amber-50/60 border-2 border-slate-900 p-4 rounded-2xl space-y-4 shadow-[2px_2px_0px_#0f172a]">
+                <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900/10">
                   <div>
-                    <h4 className="font-semibold text-slate-900">Mode Simulasi (Demo Mode)</h4>
-                    <p className="text-[11px] text-slate-400">
+                    <h4 className="font-black text-slate-900">Mode Simulasi (Demo Mode)</h4>
+                    <p className="text-[11px] text-slate-500 font-medium">
                       Aktifkan untuk mencoba dashboard tanpa memotong kredit Apify nyata
                     </p>
                   </div>
@@ -499,12 +503,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onChange={(e) => setConfig({ ...config, isMockMode: e.target.checked })}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-slate-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-slate-900 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-2 after:border-slate-900 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FFC72C] border-2 border-slate-900 shadow-2xs"></div>
                   </label>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-600 font-medium mb-1">
+                  <label className="block text-[11px] text-slate-700 font-bold mb-1">
                     Apify API Token (Personal API Token)
                   </label>
                   <input
@@ -512,15 +516,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     placeholder="apify_api_..."
                     value={config.apifyApiToken}
                     onChange={(e) => setConfig({ ...config, apifyApiToken: e.target.value })}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[10px] text-slate-500 font-medium mt-1">
                     Dibutuhkan jika Simulasi dinonaktifkan untuk memanggil actor Apify langsung.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-600 font-medium mb-1">
+                  <label className="block text-[11px] text-slate-700 font-bold mb-1">
                     Supabase Project URL
                   </label>
                   <input
@@ -528,12 +532,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     placeholder="https://xyzcompany.supabase.co"
                     value={config.supabaseUrl}
                     onChange={(e) => setConfig({ ...config, supabaseUrl: e.target.value })}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-600 font-medium mb-1">
+                  <label className="block text-[11px] text-slate-700 font-bold mb-1">
                     Supabase Anon Key
                   </label>
                   <input
@@ -541,16 +545,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     placeholder="eyJhbGciOiJIUzI1NiIsIn..."
                     value={config.supabaseAnonKey}
                     onChange={(e) => setConfig({ ...config, supabaseAnonKey: e.target.value })}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                   />
 
                   {/* Supabase Actions */}
-                  <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
                     <button
                       type="button"
                       onClick={handleTestSupabase}
                       disabled={testSupabaseState.status === 'loading'}
-                      className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200 transition shadow-2xs"
+                      className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-900 text-[11px] font-black border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] transition cursor-pointer btn-tactile"
                     >
                       {testSupabaseState.status === 'loading' ? 'Menguji...' : 'Tes Koneksi Supabase'}
                     </button>
@@ -558,7 +562,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       onClick={handlePushToSupabase}
                       disabled={pushSupabaseState.status === 'loading'}
-                      className="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold border border-blue-200 transition"
+                      className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] transition cursor-pointer btn-tactile btn-shimmer"
                     >
                       {pushSupabaseState.status === 'loading' ? 'Mengunggah...' : 'Upload Data Lokal ke Supabase'}
                     </button>
@@ -566,8 +570,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                   {testSupabaseState.message && (
                     <p
-                      className={`text-[11px] mt-1.5 font-medium ${
-                        testSupabaseState.status === 'success' ? 'text-emerald-600' : 'text-rose-600'
+                      className={`text-[11px] mt-2 font-bold ${
+                        testSupabaseState.status === 'success' ? 'text-emerald-700' : 'text-rose-600'
                       }`}
                     >
                       {testSupabaseState.message}
@@ -575,8 +579,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   )}
                   {pushSupabaseState.message && (
                     <p
-                      className={`text-[11px] mt-1 font-medium ${
-                        pushSupabaseState.status === 'success' ? 'text-emerald-600' : 'text-rose-600'
+                      className={`text-[11px] mt-1.5 font-bold ${
+                        pushSupabaseState.status === 'success' ? 'text-emerald-700' : 'text-rose-600'
                       }`}
                     >
                       {pushSupabaseState.message}
@@ -586,7 +590,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-600 font-medium mb-1">
+                    <label className="block text-[11px] text-slate-700 font-bold mb-1">
                       Batas Anggaran Bulanan (USD)
                     </label>
                     <input
@@ -596,11 +600,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onChange={(e) =>
                         setConfig({ ...config, monthlyBudgetCapUsd: parseFloat(e.target.value) || 4.5 })
                       }
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-600 font-medium mb-1">
+                    <label className="block text-[11px] text-slate-700 font-bold mb-1">
                       Maks Biaya per Run (USD)
                     </label>
                     <input
@@ -610,7 +614,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onChange={(e) =>
                         setConfig({ ...config, maxChargePerRunUsd: parseFloat(e.target.value) || 0.05 })
                       }
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-mono focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                     />
                   </div>
                 </div>
@@ -620,7 +624,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={handleResetData}
-                  className="inline-flex items-center space-x-1.5 text-rose-500 hover:text-rose-600 text-xs font-semibold"
+                  className="inline-flex items-center space-x-1.5 text-rose-600 hover:text-rose-700 text-xs font-bold btn-bounce cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset Data ke Bawaan</span>
@@ -628,14 +632,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <div className="flex items-center space-x-3">
                   {configSaved && (
-                    <span className="text-emerald-600 font-semibold flex items-center space-x-1 text-xs">
+                    <span className="text-emerald-700 font-black flex items-center space-x-1 text-xs animate-scale-in">
                       <CheckCircle className="w-3.5 h-3.5" />
                       <span>Tersimpan!</span>
                     </span>
                   )}
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full shadow-md shadow-blue-500/20 transition active:scale-95"
+                    className="px-5 py-2.5 bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 font-black rounded-xl border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] hover:shadow-[4px_4px_0px_#0f172a] transition-all cursor-pointer btn-tactile btn-shimmer btn-hero-glow"
                   >
                     Simpan Perubahan
                   </button>
@@ -646,26 +650,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* TAB 4: SECURITY & DEVICE WHITELIST */}
           {activeTab === 'security' && (
-            <div className="space-y-6">
+            <div className="space-y-6 animate-page-enter">
               {/* Quick Security KPIs */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center space-x-3">
-                  <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
+                <div className="p-3.5 rounded-2xl bg-white border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] card-tactile-lift flex items-center space-x-3">
+                  <div className="p-2.5 rounded-xl bg-amber-100 text-slate-950 border border-slate-900 shrink-0">
+                    <ShieldCheck className="w-5 h-5 text-emerald-700 icon-wiggle" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Perangkat Resmi</div>
-                    <div className="text-base font-extrabold text-slate-900">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Perangkat Resmi</div>
+                    <div className="text-base font-black text-slate-900 font-mono">
                       {registeredDevices.filter(d => d.status === 'authorized').length} Perangkat
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center space-x-3">
-                  <div className={`p-2.5 rounded-xl shrink-0 ${
+                <div className="p-3.5 rounded-2xl bg-white border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] card-tactile-lift flex items-center space-x-3">
+                  <div className={`p-2.5 rounded-xl border border-slate-900 shrink-0 ${
                     accessLogs.filter(l => l.status === 'failed').length > 0
-                      ? 'bg-rose-50 text-rose-600'
-                      : 'bg-emerald-50 text-emerald-600'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-emerald-100 text-emerald-800'
                   }`}>
                     {accessLogs.filter(l => l.status === 'failed').length > 0 ? (
                       <AlertOctagon className="w-5 h-5 animate-pulse" />
@@ -674,8 +678,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     )}
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Percobaan Ditolak</div>
-                    <div className={`text-base font-extrabold ${
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Percobaan Ditolak</div>
+                    <div className={`text-base font-black font-mono ${
                       accessLogs.filter(l => l.status === 'failed').length > 0 ? 'text-rose-600' : 'text-slate-900'
                     }`}>
                       {accessLogs.filter(l => l.status === 'failed').length} Kali
@@ -683,13 +687,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center space-x-3">
-                  <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 shrink-0">
+                <div className="p-3.5 rounded-2xl bg-white border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] card-tactile-lift flex items-center space-x-3">
+                  <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-800 border border-slate-900 shrink-0">
                     <Activity className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status Proteksi</div>
-                    <div className="text-base font-extrabold text-emerald-600 flex items-center space-x-1.5">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Status Proteksi</div>
+                    <div className="text-base font-black text-emerald-700 flex items-center space-x-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       <span>Aktif & Terkunci</span>
                     </div>
@@ -699,7 +703,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Intruder Warning Banner if any failed attempts */}
               {accessLogs.filter(l => l.status === 'failed').length > 0 && (
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start space-x-2.5 text-xs">
+                <div className="p-3.5 rounded-2xl bg-rose-50 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] text-rose-900 flex items-start space-x-2.5 text-xs animate-shake">
                   <AlertOctagon className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
                     <strong>Peringatan Keamanan:</strong> Terdeteksi {accessLogs.filter(l => l.status === 'failed').length} kali percobaan akses dengan PIN salah dari perangkat tidak dikenal. Akses mereka telah diblokir secara otomatis.
@@ -708,26 +712,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
 
               {/* Current Device Status Card */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-purple-50/90 border border-indigo-100 space-y-3">
+              <div className="p-4 rounded-2xl bg-amber-50/70 border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] space-y-3 card-tactile-lift">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center space-x-3">
-                    <div className="p-2.5 rounded-xl bg-white shadow-2xs border border-indigo-100 shrink-0">
+                    <div className="p-2.5 rounded-xl bg-white shadow-2xs border-2 border-slate-900 shrink-0">
                       {renderDeviceIcon(currentDeviceInfo.deviceType)}
                     </div>
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className="font-extrabold text-sm text-slate-900">
+                        <span className="font-black text-sm text-slate-900">
                           {currentDeviceInfo.deviceName}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center space-x-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-slate-950 border border-slate-900 text-[10px] font-black flex items-center space-x-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
                           <span>Perangkat Ini Aktif</span>
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                        ID: <strong className="text-indigo-700">{currentDeviceInfo.deviceId}</strong>
+                      <div className="text-[11px] font-mono text-slate-600 mt-0.5">
+                        ID: <strong className="text-amber-800 font-black">{currentDeviceInfo.deviceId}</strong>
                         {currentAuth?.registeredAt && (
-                          <span className="ml-2 text-slate-400">
+                          <span className="ml-2 text-slate-500 font-medium">
                             • Terdaftar: {formatDateWIB(currentAuth.registeredAt)}
                           </span>
                         )}
@@ -738,7 +742,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={handleLockCurrentDevice}
-                    className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition active:scale-95 cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] text-xs font-black transition cursor-pointer shrink-0 btn-tactile"
                     title="Kunci perangkat ini (logout)"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -750,18 +754,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {/* Registered Devices List */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-800 text-xs flex items-center space-x-2">
-                    <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                  <h4 className="font-black text-slate-900 text-xs flex items-center space-x-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
                     <span>Daftar Perangkat Resmi Terdaftar ({registeredDevices.filter(d => d.status === 'authorized').length})</span>
                   </h4>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-500 font-medium">
                     Hanya perangkat ini yang dapat mengakses dashboard
                   </span>
                 </div>
 
-                <div className="border border-slate-200/80 rounded-2xl overflow-hidden divide-y divide-slate-100 bg-white">
+                <div className="border-2 border-slate-900 rounded-2xl overflow-hidden divide-y-2 divide-slate-100 bg-white shadow-[2px_2px_0px_#0f172a]">
                   {registeredDevices.filter((d) => d.status === 'authorized').length === 0 ? (
-                    <div className="p-4 text-center text-slate-400 text-xs">
+                    <div className="p-4 text-center text-slate-400 text-xs font-medium">
                       Belum ada perangkat lain yang terdaftar.
                     </div>
                   ) : (
@@ -772,24 +776,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         return (
                           <div
                             key={dev.deviceId}
-                            className="p-3.5 flex items-center justify-between hover:bg-slate-50/80 transition"
+                            className="p-3.5 flex items-center justify-between hover:bg-amber-50/40 transition"
                           >
                             <div className="flex items-center space-x-3">
-                              <div className="p-2 rounded-xl bg-slate-100 shrink-0">
+                              <div className="p-2 rounded-xl bg-amber-50 border border-slate-900 shrink-0">
                                 {renderDeviceIcon(dev.deviceType)}
                               </div>
                               <div>
                                 <div className="flex items-center space-x-2">
-                                  <span className="font-bold text-xs text-slate-800">
+                                  <span className="font-bold text-xs text-slate-900">
                                     {dev.deviceName}
                                   </span>
                                   {isCurrent && (
-                                    <span className="px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 text-[9px] font-bold">
+                                    <span className="px-1.5 py-0.2 rounded bg-amber-200 text-slate-950 border border-slate-900 text-[9px] font-black">
                                       Perangkat Saat Ini
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] font-mono text-slate-400 flex items-center space-x-2 mt-0.5">
+                                <div className="text-[11px] font-mono text-slate-500 flex items-center space-x-2 mt-0.5">
                                   <span>{dev.deviceId}</span>
                                   <span>•</span>
                                   <span>Terakhir aktif: {formatDateWIB(dev.lastActiveAt)}</span>
@@ -800,7 +804,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleRevokeDevice(dev.deviceId)}
-                              className="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-bold border border-rose-200/80 transition cursor-pointer"
+                              className="px-2.5 py-1 rounded-xl text-rose-700 hover:bg-rose-50 text-[11px] font-bold border-2 border-slate-900 shadow-2xs hover:shadow-[2px_2px_0px_#0f172a] transition cursor-pointer btn-tactile"
                               title="Cabut izin akses perangkat ini"
                             >
                               Cabut Akses
@@ -815,8 +819,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {/* Real-time Access Audit Log Trail */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-800 text-xs flex items-center space-x-2">
-                    <History className="w-4 h-4 text-indigo-600" />
+                  <h4 className="font-black text-slate-900 text-xs flex items-center space-x-2">
+                    <History className="w-4 h-4 text-amber-700" />
                     <span>Riwayat Log Aktivitas & Percobaan Akses ({accessLogs.length})</span>
                   </h4>
                   {accessLogs.length > 0 && (
@@ -826,16 +830,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         DeviceAuthService.clearAccessLogs();
                         setAccessLogs([]);
                       }}
-                      className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition"
+                      className="text-[11px] font-black text-slate-600 hover:text-slate-950 transition btn-bounce"
                     >
                       Bersihkan Log
                     </button>
                   )}
                 </div>
 
-                <div className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white max-h-56 overflow-y-auto divide-y divide-slate-100">
+                <div className="border-2 border-slate-900 rounded-2xl overflow-hidden bg-white max-h-56 overflow-y-auto divide-y-2 divide-slate-100 shadow-[2px_2px_0px_#0f172a]">
                   {accessLogs.length === 0 ? (
-                    <div className="p-4 text-center text-slate-400 text-xs">
+                    <div className="p-4 text-center text-slate-400 text-xs font-medium">
                       Belum ada riwayat aktivitas akses tercatat.
                     </div>
                   ) : (
@@ -846,13 +850,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div
                           key={log.id}
                           className={`p-3 flex items-center justify-between transition text-xs ${
-                            isFailed ? 'bg-rose-50/50' : 'hover:bg-slate-50/70'
+                            isFailed ? 'bg-rose-50/70' : 'hover:bg-amber-50/40'
                           }`}
                         >
                           <div className="flex items-center space-x-2.5">
                             <span className="flex-shrink-0">
                               {isFailed ? (
-                                <AlertOctagon className="w-4 h-4 text-rose-600" />
+                                <AlertOctagon className="w-4 h-4 text-rose-600 animate-pulse" />
                               ) : isRevoked ? (
                                 <AlertTriangle className="w-4 h-4 text-amber-500" />
                               ) : (
@@ -861,14 +865,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             </span>
                             <div>
                               <div className="flex items-center space-x-2">
-                                <span className={`font-bold ${isFailed ? 'text-rose-900' : 'text-slate-800'}`}>
+                                <span className={`font-black ${isFailed ? 'text-rose-900' : 'text-slate-900'}`}>
                                   {log.deviceName}
                                 </span>
-                                <span className="text-[10px] font-mono text-slate-400">
+                                <span className="text-[10px] font-mono text-slate-500">
                                   ({log.deviceId})
                                 </span>
                               </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">
+                              <div className="text-[11px] text-slate-600 mt-0.5">
                                 {log.details}
                               </div>
                             </div>
@@ -885,19 +889,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               {/* Change Master Password Form */}
-              <div className="bg-slate-50/80 border border-slate-200/80 p-4 rounded-2xl space-y-3">
-                <h4 className="font-bold text-slate-800 text-xs flex items-center space-x-2">
-                  <KeyRound className="w-4 h-4 text-blue-600" />
+              <div className="bg-amber-50/60 border-2 border-slate-900 p-4 rounded-2xl space-y-3 shadow-[2px_2px_0px_#0f172a]">
+                <h4 className="font-black text-slate-900 text-xs flex items-center space-x-2">
+                  <KeyRound className="w-4 h-4 text-amber-700 icon-wiggle" />
                   <span>Ubah Password Pemilik</span>
                 </h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
                   Password pemilik digunakan saat mendaftarkan HP atau Laptop baru ke sistem ini. Simpan password ini baik-baik.
                 </p>
 
                 <form onSubmit={handleUpdatePin} className="space-y-3 pt-1">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
                         Password Lama
                       </label>
                       <input
@@ -905,11 +909,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={oldPin}
                         onChange={(e) => setOldPin(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
                         Password Baru (min 6 karakter)
                       </label>
                       <input
@@ -917,11 +921,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={newPin}
                         onChange={(e) => setNewPin(e.target.value)}
                         placeholder="Password Baru"
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
                         Konfirmasi Password Baru
                       </label>
                       <input
@@ -929,17 +933,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={confirmPin}
                         onChange={(e) => setConfirmPin(e.target.value)}
                         placeholder="Ulangi Password Baru"
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
                       />
                     </div>
                   </div>
 
                   {pinMessage && (
                     <div
-                      className={`text-xs font-semibold p-2.5 rounded-xl border ${
+                      className={`text-xs font-bold p-2.5 rounded-xl border-2 border-slate-900 shadow-2xs ${
                         pinMessage.type === 'success'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-rose-50 text-rose-700 border-rose-200'
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : 'bg-rose-100 text-rose-900'
                       }`}
                     >
                       {pinMessage.text}
@@ -950,7 +954,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="submit"
                       disabled={isUpdatingPin || !oldPin || !newPin || !confirmPin}
-                      className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="px-5 py-2.5 bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 font-black rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] hover:shadow-[3px_3px_0px_#0f172a] text-xs transition cursor-pointer btn-tactile btn-shimmer disabled:opacity-50"
                     >
                       {isUpdatingPin ? 'Memperbarui...' : 'Simpan Password Baru'}
                     </button>

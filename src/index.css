@@ -36,7 +36,7 @@
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -47,11 +47,81 @@
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes buttonShimmer {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+@keyframes pulseHero {
+  0%, 100% {
+    box-shadow: 3px 3px 0px #0f172a, 0 0 0 0 rgba(255, 199, 44, 0.45);
+  }
+  50% {
+    box-shadow: 4px 4px 0px #0f172a, 0 0 14px 4px rgba(255, 199, 44, 0.45);
+  }
+}
+
+@keyframes iconWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg) scale(1.12); }
+  75% { transform: rotate(10deg) scale(1.12); }
+}
+
+@keyframes iconHop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.15); }
+}
+
+@keyframes iconPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25) rotate(6deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ambientFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(25px, -20px) scale(1.08);
+  }
+  66% {
+    transform: translate(-18px, 18px) scale(0.95);
+  }
+}
+
+@keyframes ambientFloatReverse {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-22px, 22px) scale(0.94);
+  }
+  66% {
+    transform: translate(22px, -18px) scale(1.06);
   }
 }
 
@@ -81,7 +151,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
 }
 
@@ -90,7 +160,7 @@
     transform: translateY(0) scale(1);
   }
   50% {
-    transform: translateY(-5px) scale(1.02);
+    transform: translateY(-6px) scale(1.04);
   }
 }
 
@@ -99,10 +169,10 @@
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-5deg);
+    transform: rotate(-6deg);
   }
   75% {
-    transform: rotate(5deg);
+    transform: rotate(6deg);
   }
 }
 
@@ -143,12 +213,24 @@
 }
 
 /* Animation Utility Classes */
+.animate-page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .animate-fade-in-up {
   animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-scale-in {
   animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ambient-1 {
+  animation: ambientFloat 16s ease-in-out infinite;
+}
+
+.animate-ambient-2 {
+  animation: ambientFloatReverse 20s ease-in-out infinite;
 }
 
 .animate-gradient {
@@ -185,12 +267,106 @@
   animation: progressShimmer 2.5s linear infinite;
 }
 
+/* Universal Button Animation System */
+.btn-tactile {
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #0f172a !important;
+}
+
+.btn-bounce {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-bounce:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.btn-bounce:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Shimmer Gleam Reflection on Hover */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover:not(:disabled)::after {
+  animation: buttonShimmer 0.75s ease-out;
+}
+
+/* Hero Button Idle Glow */
+.btn-hero-glow {
+  animation: pulseHero 2.5s ease-in-out infinite;
+}
+
+/* Micro-animations for Icons inside Buttons on Hover */
+.btn-tactile:hover:not(:disabled) .icon-wiggle,
+.btn-bounce:hover:not(:disabled) .icon-wiggle,
+button:hover:not(:disabled) .icon-wiggle,
+.group:hover .icon-wiggle {
+  animation: iconWiggle 0.45s ease-in-out;
+}
+
+.btn-tactile:hover:not(:disabled) .icon-hop,
+.btn-bounce:hover:not(:disabled) .icon-hop,
+button:hover:not(:disabled) .icon-hop,
+.group:hover .icon-hop {
+  animation: iconHop 0.4s ease-in-out;
+}
+
+.btn-tactile:hover:not(:disabled) .icon-pop,
+.btn-bounce:hover:not(:disabled) .icon-pop,
+button:hover:not(:disabled) .icon-pop,
+.group:hover .icon-pop {
+  animation: iconPop 0.35s ease-in-out;
+}
+
+.btn-tactile:hover:not(:disabled) .icon-spin-hover,
+.btn-bounce:hover:not(:disabled) .icon-spin-hover,
+button:hover:not(:disabled) .icon-spin-hover,
+.group:hover .icon-spin-hover {
+  transform: rotate(180deg);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 /* Smooth Card Hover Lift (Optimized for PC Mouse & Mobile) */
 .card-lift {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 
 .card-lift:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+}
+
+.card-tactile-lift {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-tactile-lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #0f172a;
 }

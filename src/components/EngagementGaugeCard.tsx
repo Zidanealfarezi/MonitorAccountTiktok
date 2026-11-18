@@ -80,7 +80,7 @@ export const EngagementGaugeCard: React.FC<EngagementGaugeCardProps> = ({ posts 
   });
 
   return (
-    <div className="rounded-2xl bg-white border-2 border-slate-900 p-4 sm:p-6 shadow-[4px_4px_0px_#0f172a] hover:shadow-[5px_5px_0px_#0f172a] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex flex-col justify-between transition-all duration-200 animate-fade-in-up [animation-delay:240ms]">
+    <div className="rounded-2xl bg-white border-2 border-slate-900 p-4 sm:p-6 shadow-[4px_4px_0px_#0f172a] card-tactile-lift active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex flex-col justify-between transition-all duration-200 animate-fade-in-up [animation-delay:240ms]">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -96,7 +96,7 @@ export const EngagementGaugeCard: React.FC<EngagementGaugeCardProps> = ({ posts 
             Interaksi per views sampel
           </p>
         </div>
-        <div className="w-8 h-8 rounded-xl bg-amber-50 border border-slate-900 hover:bg-amber-100 flex items-center justify-center text-slate-800 transition cursor-pointer shadow-2xs">
+        <div className="w-8 h-8 rounded-xl bg-amber-50 border border-slate-900 hover:bg-[#FFC72C] flex items-center justify-center text-slate-800 transition-all cursor-pointer shadow-2xs btn-bounce">
           <MoreHorizontal className="w-4 h-4" />
         </div>
       </div>

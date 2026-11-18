@@ -138,7 +138,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
       <button
         type="button"
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex items-center space-x-2.5 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-indigo-200/90 shadow-xl shadow-indigo-500/20 text-slate-800 hover:scale-105 active:scale-95 transition-all duration-300 animate-mascot-bounce cursor-pointer group"
+        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex items-center space-x-2.5 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-indigo-200/90 shadow-xl shadow-indigo-500/20 text-slate-800 btn-bounce animate-mascot-bounce cursor-pointer group"
       >
         <span className="text-xl">🕵️‍♂️</span>
         <div className="flex flex-col text-left">
@@ -150,7 +150,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
             {progressPercent}% • {formatElapsed(elapsedSeconds)}
           </span>
         </div>
-        <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 ml-1 transition-colors" />
+        <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 ml-1 transition-colors group-hover:-translate-y-0.5" />
       </button>
     );
   }
@@ -199,7 +199,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
                   e.stopPropagation();
                   setIsMinimized(true);
                 }}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer btn-bounce"
                 title="Kecilkan alert"
               >
                 <ChevronDown className="w-4 h-4" />
@@ -213,7 +213,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
                 e.stopPropagation();
                 handleClose();
               }}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer relative z-30"
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer relative z-30 btn-bounce"
               title="Tutup alert"
             >
               <X className="w-4 h-4" />
@@ -248,7 +248,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
                 e.stopPropagation();
                 handleClose();
               }}
-              className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all hover:scale-105 active:scale-95 cursor-pointer relative z-30"
+              className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all cursor-pointer relative z-30 btn-tactile btn-bounce btn-shimmer"
             >
               Sip, Makasih! ✨
             </button>

@@ -80,7 +80,11 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in overflow-hidden">
+      {/* Dynamic Background Ambient Bubbles */}
+      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none animate-ambient-1 -z-10" />
+      <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl pointer-events-none animate-ambient-2 -z-10" />
+
       <div className="w-full max-w-md rounded-3xl bg-white border-2 border-slate-900 p-6 sm:p-8 shadow-[6px_6px_0px_#0f172a] space-y-6 relative overflow-hidden animate-scale-in">
         {/* Playful Top Strip in Saweria Style */}
         <div className="h-2 w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 absolute top-0 left-0 border-b border-slate-900" />
@@ -96,7 +100,7 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
               {isSuccess ? (
                 <ShieldCheck className="w-8 h-8 animate-scale-in" />
               ) : (
-                <Lock className="w-7 h-7" />
+                <Lock className="w-7 h-7 animate-mascot-wiggle" />
               )}
             </div>
             {!isSuccess && (
@@ -118,7 +122,7 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
         </div>
 
         {/* Device Information Card */}
-        <div className="bg-amber-50/70 border-2 border-slate-900 rounded-2xl p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 shadow-[2px_2px_0px_#0f172a]">
+        <div className="bg-amber-50/70 border-2 border-slate-900 rounded-2xl p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 shadow-[2px_2px_0px_#0f172a] card-tactile-lift">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2.5 min-w-0">
               <div className="p-2 rounded-xl bg-white shadow-2xs border-2 border-slate-900 shrink-0">
@@ -140,7 +144,7 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
                 ) : (
                   <div
                     onClick={() => setIsEditingName(true)}
-                    className="text-xs font-black text-slate-900 hover:text-amber-700 cursor-pointer flex items-center space-x-1 truncate"
+                    className="text-xs font-black text-slate-900 hover:text-amber-700 cursor-pointer flex items-center space-x-1 truncate hover:scale-105 transition-transform"
                     title="Klik untuk ubah nama perangkat"
                   >
                     <span className="truncate">{customName}</span>
@@ -167,13 +171,13 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
             <button
               type="button"
               onClick={handleCopyId}
-              className="text-slate-500 hover:text-slate-950 transition-colors p-1 cursor-pointer shrink-0"
+              className="text-slate-500 hover:text-slate-950 transition-colors p-1 cursor-pointer shrink-0 btn-bounce"
               title="Salin Device ID"
             >
               {isCopied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-emerald-600 icon-pop" />
               ) : (
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 icon-pop" />
               )}
             </button>
           </div>
@@ -201,7 +205,7 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
                 <button
                   type="button"
                   onClick={() => setShowPin(!showPin)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer btn-bounce"
                 >
                   {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -216,7 +220,7 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
             </div>
 
             <div className="p-3 rounded-2xl bg-amber-100/80 border-2 border-slate-900 text-[11px] text-slate-950 leading-relaxed flex items-start space-x-2 shadow-[2px_2px_0px_#0f172a]">
-              <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 icon-wiggle" />
               <span>
                 <strong>Cukup 1x daftar per perangkat.</strong> Setelah didaftarkan, HP atau Laptop ini akan langsung diizinkan membuka dashboard tanpa harus mengetik password lagi.
               </span>
@@ -225,14 +229,14 @@ export const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ onAuthorized
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 font-black text-xs sm:text-sm border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] hover:shadow-[4px_4px_0px_#0f172a] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-2xl bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 font-black text-xs sm:text-sm border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] hover:shadow-[4px_4px_0px_#0f172a] disabled:opacity-50 cursor-pointer btn-tactile btn-shimmer btn-hero-glow group"
             >
               {isLoading ? (
                 <span>Memverifikasi perangkat...</span>
               ) : (
                 <>
                   <span>Daftarkan & Buka Dashboard</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
                 </>
               )}
             </button>
