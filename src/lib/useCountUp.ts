@@ -3,21 +3,15 @@ import { useState, useEffect, useRef } from 'react';
 /**
  * Smoothly animates numbers from 0 (or previous value) to target value using ease-out cubic
  */
-export function useCountUp(target: number | null | undefined, duration = 850): number | null {
-  const [currentVal, setCurrentVal] = useState<number | null>(0);
+export function useCountUp(target: number | null | undefined, duration = 850): number {
+  const [currentVal, setCurrentVal] = useState<number>(0);
   const prevTargetRef = useRef<number>(0);
 
   useEffect(() => {
-    if (target === null || target === undefined) {
-      setCurrentVal(null);
-      prevTargetRef.current = 0;
-      return;
-    }
-
+    const endVal = target ?? 0;
     const startVal = prevTargetRef.current;
-    const endVal = target;
 
-    if (startVal === endVal && startVal !== 0) {
+    if (startVal === endVal) {
       setCurrentVal(endVal);
       return;
     }

@@ -129,7 +129,7 @@ export const PerformanceChartCard: React.FC<PerformanceChartCardProps> = ({
   return (
     <div className="rounded-2xl bg-white border-2 border-slate-900 p-4 sm:p-6 shadow-[4px_4px_0px_#0f172a] hover:shadow-[5px_5px_0px_#0f172a] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex flex-col justify-between transition-all duration-200 animate-fade-in-up [animation-delay:200ms]">
       {/* Header with Title and Mode Switchers */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
           <div className="flex items-center space-x-2">
             <h3 className="text-base font-black text-slate-900 tracking-tight">
@@ -182,24 +182,26 @@ export const PerformanceChartCard: React.FC<PerformanceChartCardProps> = ({
         </div>
 
         {/* Action Controls: Structured and balanced on mobile */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
           {/* Main Chart Switcher Pill (Views 10 Video vs Kurva Followers) */}
-          <div className="grid grid-cols-2 sm:flex sm:items-center space-x-0 sm:space-x-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs">
             <button
+              type="button"
               onClick={() => setActiveChart('posts')}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all duration-150 text-center btn-tactile ${
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all duration-150 text-center whitespace-nowrap btn-tactile ${
                 activeChart === 'posts'
-                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
                   : 'text-slate-700 hover:text-slate-950 hover:bg-white/70'
               }`}
             >
               Views 10 Video
             </button>
             <button
+              type="button"
               onClick={() => setActiveChart('followers')}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all duration-150 text-center btn-tactile ${
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all duration-150 text-center whitespace-nowrap btn-tactile ${
                 activeChart === 'followers'
-                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                  ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
                   : 'text-slate-700 hover:text-slate-950 hover:bg-white/70'
               }`}
             >
@@ -339,6 +341,14 @@ export const PerformanceChartCard: React.FC<PerformanceChartCardProps> = ({
               </ResponsiveContainer>
             </div>
           )
+        ) : postsData.length === 0 ? (
+          <div className="h-64 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+            <BarChart3 className="w-7 h-7 text-slate-400 mb-2" />
+            <p className="text-sm font-semibold text-slate-700">Belum Ada Data Postingan (0)</p>
+            <p className="text-xs text-slate-400 max-w-sm mt-1">
+              Semua metrik views, likes, dan ER saat ini bernilai 0. Tekan Ambil Data untuk memuat 10 postingan terbaru.
+            </p>
+          </div>
         ) : (
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">

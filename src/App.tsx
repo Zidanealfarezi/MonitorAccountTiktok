@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { AccountSelector } from './components/AccountSelector';
 import { MetricsOverview } from './components/MetricsOverview';
 import { PerformanceChartCard } from './components/PerformanceChartCard';
 import { EngagementGaugeCard } from './components/EngagementGaugeCard';
 import { PostsTable } from './components/PostsTable';
-import { EmptyState } from './components/EmptyState';
 import { SettingsModal } from './components/SettingsModal';
 import { StorageService } from './lib/storage';
 import { Account, AccountDashboardData } from './types';
-import { AlertCircle, CheckCircle2, ChevronUp } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronUp, RefreshCw, Settings } from 'lucide-react';
 import { ScrollReveal } from './components/ScrollReveal';
 import { CuteSyncAlert } from './components/CuteSyncAlert';
 import { DeviceAuthService } from './lib/deviceAuth';
 import { DeviceLockScreen } from './components/DeviceLockScreen';
-import { formatCompactNumber } from './lib/formatters';
+import { formatCompactNumber, formatDateWIB } from './lib/formatters';
+import { getApifyAccountLimits } from './lib/apify';
 
 const AUTO_SYNC_MIN_INTERVAL_MS = 2 * 60 * 1000; // 2 minutes safety guard against rapid F5 spam
 const LAST_AUTO_SYNC_KEY = 'tiktok_monitor_last_auto_sync';
@@ -30,6 +30,8 @@ export const App: React.FC = () => {
   const [syncDetails, setSyncDetails] = useState<{
     isOpen: boolean;
     type: 'all' | 'single' | 'auto';
+    status: 'syncing' | 'success' | 'error';
+    errorMessage?: string;
     currentAccountName: string;
     currentUsername: string;
     currentIndex: number;
@@ -38,14 +40,17 @@ export const App: React.FC = () => {
   }>({
     isOpen: false,
     type: 'all',
+    status: 'syncing',
     currentAccountName: '',
     currentUsername: '',
     currentIndex: 1,
     totalAccounts: 1,
     stepMessage: '',
   });
+  const [apifyLimitNotice, setApifyLimitNotice] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showBackToTop, setShowBackToTop] = useState<boolean>(false);
   const [scrollY, setScrollY] = useState<number>(0);
   const [currentNavTab, setCurrentNavTab] = useState<'dashboard' | 'posts'>('dashboard');
@@ -71,10 +76,26 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Auto-Sync every time website is opened
+  // Auto-Sync every time website is opened (with pre-flight Apify quota check)
   const triggerAutoSyncOnOpen = async (accList: Account[], targetId: string) => {
     const usage = StorageService.getMonthlyUsage();
     if (usage.isBudgetExceeded) return;
+
+    const config = StorageService.getConfig();
+    if (!config.isMockMode && config.apifyApiToken) {
+      const limits = await getApifyAccountLimits(config.apifyApiToken);
+      if (limits?.isLimitReached) {
+        const resetHint = limits.cycleEndAt ? ` (reset: ${formatDateWIB(limits.cycleEndAt)})` : '';
+        setApifyLimitNotice(
+          `Kuota Apify Free Plan ($${limits.monthlyUsageUsd.toFixed(2)} / $${limits.maxMonthlyUsageUsd.toFixed(2)}) telah habis${resetHint}. Ganti Token Apify di Pengaturan atau aktifkan Mode Simulasi.`
+        );
+        return;
+      } else {
+        setApifyLimitNotice(null);
+      }
+    } else {
+      setApifyLimitNotice(null);
+    }
 
     const now = Date.now();
     const lastSyncStr = localStorage.getItem(LAST_AUTO_SYNC_KEY);
@@ -93,6 +114,8 @@ export const App: React.FC = () => {
     setSyncDetails({
       isOpen: true,
       type: 'auto',
+      status: 'syncing',
+      errorMessage: undefined,
       currentAccountName: accList[0]?.display_name || '',
       currentUsername: accList[0]?.username || '',
       currentIndex: 1,
@@ -101,11 +124,13 @@ export const App: React.FC = () => {
     });
 
     try {
-      await StorageService.triggerSyncAll((accName, curr, total, username, stepMsg) => {
+      const result = await StorageService.triggerSyncAll((accName, curr, total, username, stepMsg) => {
         setSyncProgress(`Auto-sync: ${accName} (${curr}/${total})...`);
         setSyncDetails({
           isOpen: true,
           type: 'auto',
+          status: 'syncing',
+          errorMessage: undefined,
           currentAccountName: accName,
           currentUsername: username || '',
           currentIndex: curr,
@@ -117,17 +142,39 @@ export const App: React.FC = () => {
       const refreshed = StorageService.getAccounts();
       setAccounts(refreshed);
       loadDashboard(targetId);
-      showToast('success', 'Auto-sync selesai: Seluruh data akun telah diperbarui');
+
+      if (result.succeeded === 0 && result.failed > 0) {
+        const errMsg = result.errorMessage || 'Gagal mengambil data dari Apify.';
+        setSyncDetails((prev) => ({
+          ...prev,
+          status: 'error',
+          errorMessage: errMsg,
+        }));
+        showToast('error', errMsg);
+      } else {
+        setSyncDetails((prev) => ({
+          ...prev,
+          status: 'success',
+          errorMessage: undefined,
+        }));
+        showToast('success', `Auto-sync selesai: ${result.succeeded}/${result.total} akun diperbarui`);
+      }
     } catch (err: unknown) {
-      console.error('Auto-sync on open notice:', err);
+      const errMsg = err instanceof Error ? err.message : 'Auto-sync gagal dijalankan';
+      setSyncDetails((prev) => ({
+        ...prev,
+        status: 'error',
+        errorMessage: errMsg,
+      }));
+      showToast('error', errMsg);
     } finally {
       setIsSyncing(false);
       setSyncProgress('');
     }
   };
 
-  // Load initial accounts and trigger auto-sync on open
-  const loadAccountsData = () => {
+  // Load accounts and optionally trigger auto-sync on open
+  const loadAccountsData = (shouldAutoSync = false) => {
     const accs = StorageService.getAccounts();
     setAccounts(accs);
 
@@ -137,8 +184,9 @@ export const App: React.FC = () => {
       setSelectedAccountId(targetId);
       loadDashboard(targetId);
 
-      // Trigger auto-sync whenever the site is opened
-      triggerAutoSyncOnOpen(accs, targetId);
+      if (shouldAutoSync) {
+        triggerAutoSyncOnOpen(accs, targetId);
+      }
     }
   };
 
@@ -157,7 +205,7 @@ export const App: React.FC = () => {
       const authorized = await DeviceAuthService.isCurrentDeviceAuthorized();
       setIsDeviceAuthorized(authorized);
       if (authorized) {
-        loadAccountsData();
+        loadAccountsData(true);
       }
     };
     checkAuth();
@@ -165,7 +213,7 @@ export const App: React.FC = () => {
 
   const handleDeviceAuthorized = () => {
     setIsDeviceAuthorized(true);
-    loadAccountsData();
+    loadAccountsData(true);
     showToast('success', 'Perangkat berhasil diverifikasi. Selamat datang!');
   };
 
@@ -185,8 +233,13 @@ export const App: React.FC = () => {
   };
 
   const showToast = (type: 'success' | 'error', text: string) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage({ type, text });
-    setTimeout(() => setToastMessage(null), 3500);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, type === 'error' ? 5500 : 3500);
   };
 
   const handleDismissSyncAlert = React.useCallback(() => {
@@ -203,6 +256,8 @@ export const App: React.FC = () => {
     setSyncDetails({
       isOpen: true,
       type: 'single',
+      status: 'syncing',
+      errorMessage: undefined,
       currentAccountName: currentAcc?.display_name || '',
       currentUsername: currentAcc?.username || '',
       currentIndex: 1,
@@ -218,11 +273,22 @@ export const App: React.FC = () => {
           stepMessage: msg,
         }));
       });
+      setApifyLimitNotice(null);
       setDashboardData(updated);
       setAccounts(StorageService.getAccounts());
+      setSyncDetails((prev) => ({
+        ...prev,
+        status: 'success',
+        errorMessage: undefined,
+      }));
       showToast('success', `Berhasil memperbarui data @${updated.account.username}`);
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Gagal mengambil data';
+      setSyncDetails((prev) => ({
+        ...prev,
+        status: 'error',
+        errorMessage: errorMsg,
+      }));
       showToast('error', errorMsg);
     } finally {
       setIsSyncing(false);
@@ -239,6 +305,8 @@ export const App: React.FC = () => {
     setSyncDetails({
       isOpen: true,
       type: 'all',
+      status: 'syncing',
+      errorMessage: undefined,
       currentAccountName: accounts[0]?.display_name || '',
       currentUsername: accounts[0]?.username || '',
       currentIndex: 1,
@@ -247,11 +315,13 @@ export const App: React.FC = () => {
     });
 
     try {
-      await StorageService.triggerSyncAll((accName, curr, total, username, stepMsg) => {
+      const result = await StorageService.triggerSyncAll((accName, curr, total, username, stepMsg) => {
         setSyncProgress(`Mengambil ${accName} (${curr}/${total})...`);
         setSyncDetails({
           isOpen: true,
           type: 'all',
+          status: 'syncing',
+          errorMessage: undefined,
           currentAccountName: accName,
           currentUsername: username || '',
           currentIndex: curr,
@@ -263,9 +333,31 @@ export const App: React.FC = () => {
       localStorage.setItem(LAST_AUTO_SYNC_KEY, new Date().toISOString());
       setAccounts(StorageService.getAccounts());
       loadDashboard(selectedAccountId);
-      showToast('success', 'Berhasil memperbarui data seluruh akun!');
+
+      if (result.succeeded === 0 && result.failed > 0) {
+        const errMsg = result.errorMessage || 'Gagal sinkronisasi seluruh akun';
+        setSyncDetails((prev) => ({
+          ...prev,
+          status: 'error',
+          errorMessage: errMsg,
+        }));
+        showToast('error', errMsg);
+      } else {
+        setApifyLimitNotice(null);
+        setSyncDetails((prev) => ({
+          ...prev,
+          status: 'success',
+          errorMessage: undefined,
+        }));
+        showToast('success', `Berhasil memperbarui ${result.succeeded}/${result.total} akun!`);
+      }
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Gagal sinkronisasi';
+      setSyncDetails((prev) => ({
+        ...prev,
+        status: 'error',
+        errorMessage: errorMsg,
+      }));
       showToast('error', errorMsg);
     } finally {
       setIsSyncing(false);
@@ -314,14 +406,15 @@ export const App: React.FC = () => {
         currentTab={currentNavTab}
         onTabChange={handleTabChange}
         onOpenSettings={handleOpenSettings}
+        postsCount={dashboardData?.posts.length ?? 0}
       />
 
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
-        {/* Toast Notification */}
+        {/* Toast Notification (top-right below header so it never overlaps bottom-right sync alert) */}
         {toastMessage && (
           <div
-            className={`fixed bottom-6 right-6 z-50 flex items-center space-x-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transition-all duration-300 animate-scale-in ${
+            className={`fixed top-20 right-4 sm:right-6 z-[60] max-w-sm flex items-center space-x-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transition-all duration-300 animate-scale-in ${
               toastMessage.type === 'success'
                 ? 'bg-white text-emerald-700 border-2 border-slate-900 shadow-[4px_4px_0px_#0f172a]'
                 : 'bg-white text-rose-700 border-2 border-slate-900 shadow-[4px_4px_0px_#0f172a]'
@@ -332,12 +425,12 @@ export const App: React.FC = () => {
             ) : (
               <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 animate-bounce" />
             )}
-            <span>{toastMessage.text}</span>
+            <span className="break-words">{toastMessage.text}</span>
           </div>
         )}
 
-        {/* Mobile View Switcher Pill */}
-        <div className="flex md:hidden items-center p-1 bg-amber-50/90 border-2 border-slate-900 rounded-2xl shadow-[3px_3px_0px_#0f172a] text-xs font-bold w-full">
+        {/* Mobile / Tablet View Switcher Pill */}
+        <div className="flex xl:hidden items-center p-1 bg-amber-50/90 border-2 border-slate-900 rounded-2xl shadow-[3px_3px_0px_#0f172a] text-xs font-bold w-full">
           <button
             onClick={() => handleTabChange('dashboard')}
             className={`flex-1 py-2 rounded-xl transition-all duration-150 text-center cursor-pointer btn-tactile ${
@@ -360,7 +453,7 @@ export const App: React.FC = () => {
             <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-black transition-transform duration-200 ${
               currentNavTab === 'posts' ? 'bg-[#FFC72C] text-slate-950 scale-105' : 'bg-amber-200 text-slate-900 border border-slate-900/40'
             }`}>
-              10
+              {dashboardData?.posts.length ?? 0}
             </span>
           </button>
         </div>
@@ -380,14 +473,62 @@ export const App: React.FC = () => {
           />
         </ScrollReveal>
 
-        {/* 2. Content: Empty State or Active Dashboard */}
-        {dashboardData && !dashboardData.latestSnapshot && dashboardData.posts.length === 0 ? (
-          <EmptyState
-            account={dashboardData.account}
-            onTriggerSync={handleTriggerSync}
-            isSyncing={isSyncing}
-          />
-        ) : dashboardData ? (
+        {/* Apify Quota Exhausted Notice */}
+        {apifyLimitNotice && (
+          <div className="bg-rose-50 border-2 border-slate-900 rounded-2xl p-4 shadow-[3px_3px_0px_#0f172a] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in-up">
+            <div className="flex items-start sm:items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-rose-500 text-white border-2 border-slate-900 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs sm:text-sm font-black text-slate-900">
+                  Penarikan Data Apify Live Terhenti (Kuota Free Habis)
+                </p>
+                <p className="text-[11px] text-rose-800 font-semibold mt-0.5">
+                  {apifyLimitNotice}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleOpenSettings('api')}
+              className="inline-flex items-center justify-center space-x-2 px-4 py-2 rounded-xl bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] cursor-pointer shrink-0 btn-tactile"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              <span>Atur API / Mode Demo</span>
+            </button>
+          </div>
+        )}
+
+        {/* Notice banner when no live data has been loaded yet */}
+        {dashboardData && !dashboardData.latestSnapshot && dashboardData.posts.length === 0 && (
+          <div className="bg-amber-50 border-2 border-slate-900 rounded-2xl p-4 shadow-[3px_3px_0px_#0f172a] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in-up">
+            <div className="flex items-start sm:items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-[#FFC72C] border-2 border-slate-900 flex items-center justify-center shrink-0 font-black text-slate-950">
+                0
+              </div>
+              <div>
+                <p className="text-xs sm:text-sm font-black text-slate-900">
+                  Data @{dashboardData.account.username} belum dimuat — seluruh angka saat ini bernilai 0
+                </p>
+                <p className="text-[11px] text-slate-600 font-medium">
+                  Tekan tombol Ambil Data untuk menarik metrik profil dan 10 postingan terbaru dari Apify.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleTriggerSync}
+              disabled={isSyncing || usage.isBudgetExceeded}
+              className="inline-flex items-center justify-center space-x-2 px-4 py-2 rounded-xl bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] disabled:opacity-50 cursor-pointer shrink-0 btn-tactile"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+              <span>{isSyncing ? 'Memuat...' : 'Ambil data pertama sekarang'}</span>
+            </button>
+          </div>
+        )}
+
+        {/* 2. Content: Active Dashboard (0 values before data is loaded) */}
+        {dashboardData ? (
           currentNavTab === 'posts' ? (
             /* Dedicated 10 Postingan Terbaru View */
             <div key={`posts-${selectedAccountId}`} className="space-y-6 animate-page-enter">
@@ -424,8 +565,8 @@ export const App: React.FC = () => {
                 <div className="bg-white border-2 border-slate-900 rounded-2xl p-3.5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift animate-fade-in-up [animation-delay:160ms]">
                   <div className="text-[10px] font-black text-slate-500 uppercase">Status Pantau</div>
                   <div className="text-sm font-black text-emerald-800 mt-1 flex items-center space-x-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>10 Konten Terkini</span>
+                    <span className={`w-2.5 h-2.5 rounded-full ${dashboardData.posts.length > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
+                    <span>{dashboardData.posts.length} Konten Terkini</span>
                   </div>
                   <div className="text-[10px] text-slate-400 font-mono mt-0.5">@{dashboardData.account.username}</div>
                 </div>
@@ -471,11 +612,11 @@ export const App: React.FC = () => {
         ) : null}
       </main>
 
-      {/* Floating Back to Top Button */}
-      {showBackToTop && (
+      {/* Floating Back to Top Button (moved to right side & hidden while sync alert is open so it never overlaps cards) */}
+      {showBackToTop && !syncDetails.isOpen && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-6 left-6 z-40 p-3.5 rounded-2xl bg-slate-950 hover:bg-[#FFC72C] hover:text-slate-950 text-amber-300 border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] hover:shadow-[4px_4px_0px_#0f172a] backdrop-blur-xs transition-all duration-200 btn-tactile btn-bounce animate-float cursor-pointer group"
+          className="fixed bottom-5 right-5 z-40 p-3 rounded-2xl bg-slate-950 hover:bg-[#FFC72C] hover:text-slate-950 text-amber-300 border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a] hover:shadow-[4px_4px_0px_#0f172a] backdrop-blur-xs transition-all duration-200 btn-tactile btn-bounce animate-float cursor-pointer group"
           title="Kembali ke atas"
         >
           <ChevronUp className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-1" />
@@ -495,20 +636,31 @@ export const App: React.FC = () => {
         isOpen={syncDetails.isOpen}
         isSyncing={isSyncing}
         type={syncDetails.type}
+        status={syncDetails.status}
+        errorMessage={syncDetails.errorMessage}
         currentAccountName={syncDetails.currentAccountName}
         currentUsername={syncDetails.currentUsername}
         currentIndex={syncDetails.currentIndex}
         totalAccounts={syncDetails.totalAccounts}
         stepMessage={syncDetails.stepMessage}
         onDismiss={handleDismissSyncAlert}
+        onOpenApiSettings={() => handleOpenSettings('api')}
       />
 
       {/* Settings Modal */}
       <SettingsModal
         isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
+        onClose={() => {
+          setIsSettingsOpen(false);
+          if (StorageService.getConfig().isMockMode) {
+            setApifyLimitNotice(null);
+          }
+        }}
         accounts={accounts}
-        onAccountsUpdated={loadAccountsData}
+        onAccountsUpdated={() => {
+          setApifyLimitNotice(null);
+          loadAccountsData(false);
+        }}
         onLockDevice={handleLockDevice}
         initialTab={settingsInitialTab}
       />

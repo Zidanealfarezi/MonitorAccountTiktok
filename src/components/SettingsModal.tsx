@@ -24,6 +24,7 @@ import { StorageService } from '../lib/storage';
 import { formatCurrencyUsd, formatDateWIB } from '../lib/formatters';
 import { getSupabaseClient } from '../lib/supabase';
 import { DeviceAuthService } from '../lib/deviceAuth';
+import { getApifyAccountLimits } from '../lib/apify';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -45,8 +46,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [activeTab, setActiveTab] = useState<'accounts' | 'usage' | 'api' | 'security'>(initialTab);
 
   React.useEffect(() => {
-    if (isOpen && initialTab) {
-      setActiveTab(initialTab);
+    if (isOpen) {
+      if (initialTab) setActiveTab(initialTab);
+      setConfig(StorageService.getConfig());
+      setApifyCheckState({ status: 'idle', message: '' });
     }
   }, [isOpen, initialTab]);
 
@@ -79,6 +82,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     message: '',
   });
   const [pushSupabaseState, setPushSupabaseState] = useState<{ status: 'idle' | 'loading' | 'success' | 'error'; message: string }>({
+    status: 'idle',
+    message: '',
+  });
+  const [apifyCheckState, setApifyCheckState] = useState<{ status: 'idle' | 'loading' | 'success' | 'error'; message: string }>({
     status: 'idle',
     message: '',
   });
@@ -161,6 +168,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setPushSupabaseState({
         status: 'error',
         message: err instanceof Error ? err.message : 'Gagal upload ke Supabase',
+      });
+    }
+  };
+
+  // Check Apify Token & Monthly Quota
+  const handleCheckApifyToken = async () => {
+    if (!config.apifyApiToken.trim()) {
+      setApifyCheckState({ status: 'error', message: 'Apify API Token belum diisi.' });
+      return;
+    }
+    setApifyCheckState({ status: 'loading', message: 'Memeriksa status kuota Apify...' });
+    const limits = await getApifyAccountLimits(config.apifyApiToken.trim());
+    if (!limits) {
+      setApifyCheckState({ status: 'error', message: 'Token Apify tidak valid atau gagal terhubung ke server Apify.' });
+      return;
+    }
+    const resetDate = limits.cycleEndAt ? formatDateWIB(limits.cycleEndAt) : '-';
+    if (limits.isLimitReached) {
+      setApifyCheckState({
+        status: 'error',
+        message: `Kuota habis: $${limits.monthlyUsageUsd.toFixed(2)} / $${limits.maxMonthlyUsageUsd.toFixed(2)}. Reset pada ${resetDate}.`,
+      });
+    } else {
+      setApifyCheckState({
+        status: 'success',
+        message: `Token aktif! Pemakaian siklus ini: $${limits.monthlyUsageUsd.toFixed(2)} / $${limits.maxMonthlyUsageUsd.toFixed(2)} (reset ${resetDate}).`,
       });
     }
   };
@@ -266,46 +299,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Tab Navigation (Neo-Brutalist Pill Tabs) */}
-        <div className="flex overflow-x-auto border-b-2 border-slate-900 px-4 sm:px-6 py-2 bg-amber-50/60 text-xs font-bold gap-1.5 scrollbar-none">
+        <div className="flex overflow-x-auto border-b-2 border-slate-900 px-4 sm:px-6 py-2.5 bg-amber-50/60 text-xs font-bold gap-2 scrollbar-none shrink-0">
           <button
+            type="button"
             onClick={() => setActiveTab('accounts')}
-            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile whitespace-nowrap shrink-0 ${
               activeTab === 'accounts'
-                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a]'
                 : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
             Daftar Akun ({accounts.length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('usage')}
-            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile whitespace-nowrap shrink-0 ${
               activeTab === 'usage'
-                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a]'
                 : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
             Buku Biaya ({usage.billingCycle})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('api')}
-            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile whitespace-nowrap shrink-0 ${
               activeTab === 'api'
-                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a]'
                 : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
             API & Database
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('security')}
-            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile flex items-center space-x-1.5 ${
+            className={`py-2 px-3.5 rounded-xl border-2 border-slate-900 transition-all cursor-pointer btn-tactile flex items-center space-x-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'security'
-                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a] scale-[1.02]'
+                ? 'bg-slate-950 text-amber-300 font-black shadow-[2px_2px_0px_#0f172a]'
                 : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-amber-100/50 shadow-2xs'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>Perangkat & Keamanan</span>
           </button>
         </div>
@@ -511,16 +548,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <label className="block text-[11px] text-slate-700 font-bold mb-1">
                     Apify API Token (Personal API Token)
                   </label>
-                  <input
-                    type="password"
-                    placeholder="apify_api_..."
-                    value={config.apifyApiToken}
-                    onChange={(e) => setConfig({ ...config, apifyApiToken: e.target.value })}
-                    className="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
-                  />
-                  <p className="text-[10px] text-slate-500 font-medium mt-1">
-                    Dibutuhkan jika Simulasi dinonaktifkan untuk memanggil actor Apify langsung.
-                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="password"
+                      placeholder="apify_api_..."
+                      value={config.apifyApiToken}
+                      onChange={(e) => setConfig({ ...config, apifyApiToken: e.target.value })}
+                      className="flex-1 bg-white border-2 border-slate-900 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-amber-400 shadow-2xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCheckApifyToken}
+                      disabled={apifyCheckState.status === 'loading'}
+                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-900 text-[11px] font-black border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] transition cursor-pointer shrink-0 btn-tactile"
+                    >
+                      {apifyCheckState.status === 'loading' ? 'Memeriksa...' : 'Cek Kuota Apify'}
+                    </button>
+                  </div>
+                  {apifyCheckState.message ? (
+                    <p
+                      className={`text-[11px] mt-1.5 font-bold ${
+                        apifyCheckState.status === 'success' ? 'text-emerald-700' : 'text-rose-600'
+                      }`}
+                    >
+                      {apifyCheckState.message}
+                    </p>
+                  ) : (
+                    <p className="text-[10px] text-slate-500 font-medium mt-1">
+                      Dibutuhkan jika Simulasi dinonaktifkan untuk memanggil actor Apify langsung.
+                    </p>
+                  )}
                 </div>
 
                 <div>

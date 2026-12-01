@@ -22,6 +22,10 @@ import {
   INITIAL_JOBS,
   INITIAL_USAGE,
   isSeedSnapshot,
+  isSeedPost,
+  isSeedPostSnapshot,
+  isSeedJob,
+  isSeedUsage,
 } from './seedData';
 import { calculateEngagementRate, normalizeTikTokUsername } from './formatters';
 import {
@@ -30,6 +34,7 @@ import {
   fetchApifyDatasetItems,
   parseApifyDataset,
   ESTIMATED_COST_PER_RUN_USD,
+  ApifyError,
 } from './apify';
 import { getSupabaseClient } from './supabase';
 
@@ -41,6 +46,7 @@ const STORAGE_KEYS = {
   SYNC_JOBS: 'tiktok_monitor_sync_jobs',
   USAGE_LEDGER: 'tiktok_monitor_usage_ledger',
   CONFIG: 'tiktok_monitor_config',
+  ENV_APIFY_TOKEN: 'tiktok_monitor_env_apify_token',
 };
 
 const DEFAULT_SUPABASE_URL = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://zcphjtzdlqkjsuncvdqm.supabase.co';
@@ -66,6 +72,7 @@ const PREFERRED_ACCOUNT_ORDER: Record<string, number> = {
   'dinda.kemala_': 4,
   'pakvincent.riau': 5,
   'teuku.rayyan00': 6,
+  'legenda.srijaya': 7,
 };
 
 export const sortAccounts = (accounts: Account[]): Account[] => {
@@ -126,9 +133,7 @@ export class StorageService {
       this.setItem(STORAGE_KEYS.POSTS, currentPosts);
     }
 
-    const existingPosts = this.getItem<Post[]>(STORAGE_KEYS.POSTS, []);
-
-    if (existingAccounts.length === 0 || existingPosts.length < 20) {
+    if (existingAccounts.length === 0) {
       this.setItem(STORAGE_KEYS.ACCOUNTS, INITIAL_ACCOUNTS);
       this.setItem(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, ALL_ACCOUNT_SNAPSHOTS);
       this.setItem(STORAGE_KEYS.POSTS, ALL_SEEDED_POSTS);
@@ -143,64 +148,77 @@ export class StorageService {
 
       if (missingAccounts.length > 0) {
         this.setItem(STORAGE_KEYS.ACCOUNTS, [...existingAccounts, ...missingAccounts]);
-
-        // Inject initial seed snapshots and posts for newly added accounts if not present
-        const missingAccountIds = new Set(missingAccounts.map((a) => a.id));
-        let currentSnapshots = this.getItem<AccountSnapshot[]>(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, []);
-        const newSnapshots = ALL_ACCOUNT_SNAPSHOTS.filter((s) => missingAccountIds.has(s.account_id));
-        if (newSnapshots.length > 0) {
-          this.setItem(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, [...currentSnapshots, ...newSnapshots]);
-        }
-
-        let currentPosts = this.getItem<Post[]>(STORAGE_KEYS.POSTS, []);
-        const newPosts = ALL_SEEDED_POSTS.filter((p) => missingAccountIds.has(p.account_id));
-        if (newPosts.length > 0) {
-          this.setItem(STORAGE_KEYS.POSTS, [...currentPosts, ...newPosts]);
-        }
-
-        let currentPostSnapshots = this.getItem<PostSnapshot[]>(STORAGE_KEYS.POST_SNAPSHOTS, []);
-        const newPostIds = new Set(newPosts.map((p) => p.id));
-        const newPostSnapshots = ALL_SEEDED_POST_SNAPSHOTS.filter((ps) => newPostIds.has(ps.post_id));
-        if (newPostSnapshots.length > 0) {
-          this.setItem(STORAGE_KEYS.POST_SNAPSHOTS, [...currentPostSnapshots, ...newPostSnapshots]);
-        }
       }
     }
 
-    // Global Cliff-Protection: Purge dummy seed snapshots for any account that has live scraped data
+    // Purge all legacy dummy seed data so unloaded accounts cleanly display 0
     let currentSnapshots = this.getItem<AccountSnapshot[]>(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, []);
-    const accountsWithLiveSnaps = new Set(
-      currentSnapshots.filter((s) => !isSeedSnapshot(s)).map((s) => s.account_id)
-    );
-
-    if (accountsWithLiveSnaps.size > 0) {
-      currentSnapshots = currentSnapshots.filter(
-        (s) => !accountsWithLiveSnaps.has(s.account_id) || !isSeedSnapshot(s)
-      );
-      this.setItem(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, currentSnapshots);
+    const liveSnapshots = currentSnapshots.filter((s) => !isSeedSnapshot(s));
+    if (liveSnapshots.length !== currentSnapshots.length) {
+      this.setItem(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, liveSnapshots);
     }
 
-    // Also replace any old high-number seed snapshots (>1000) with the calibrated realistic seeds
-    const hasHighNumberSeed = currentSnapshots.some(
-      (s) => isSeedSnapshot(s) && (s.fans || 0) > 1000
-    );
-    if (hasHighNumberSeed) {
-      const liveOnly = currentSnapshots.filter((s) => !isSeedSnapshot(s));
-      const nonLiveAccountIds = new Set(
-        INITIAL_ACCOUNTS.filter((a) => !accountsWithLiveSnaps.has(a.id)).map((a) => a.id)
-      );
-      const calibratedSeeds = ALL_ACCOUNT_SNAPSHOTS.filter((s) => nonLiveAccountIds.has(s.account_id));
-      this.setItem(STORAGE_KEYS.ACCOUNT_SNAPSHOTS, [...liveOnly, ...calibratedSeeds]);
+    let currentPosts = this.getItem<Post[]>(STORAGE_KEYS.POSTS, []);
+    const livePosts = currentPosts.filter((p) => !isSeedPost(p));
+    if (livePosts.length !== currentPosts.length) {
+      this.setItem(STORAGE_KEYS.POSTS, livePosts);
+    }
+
+    let currentPostSnapshots = this.getItem<PostSnapshot[]>(STORAGE_KEYS.POST_SNAPSHOTS, []);
+    const livePostSnapshots = currentPostSnapshots.filter((ps) => !isSeedPostSnapshot(ps));
+    if (livePostSnapshots.length !== currentPostSnapshots.length) {
+      this.setItem(STORAGE_KEYS.POST_SNAPSHOTS, livePostSnapshots);
+    }
+
+    let currentJobs = this.getItem<SyncJob[]>(STORAGE_KEYS.SYNC_JOBS, []);
+    const liveJobs = currentJobs.filter((j) => !isSeedJob(j));
+    if (liveJobs.length !== currentJobs.length) {
+      this.setItem(STORAGE_KEYS.SYNC_JOBS, liveJobs);
+    }
+
+    let currentUsage = this.getItem<UsageLedgerEntry[]>(STORAGE_KEYS.USAGE_LEDGER, []);
+    const liveUsage = currentUsage.filter((u) => !isSeedUsage(u));
+    if (liveUsage.length !== currentUsage.length) {
+      this.setItem(STORAGE_KEYS.USAGE_LEDGER, liveUsage);
+    }
+
+    // Ensure accounts without any live data have last_sync_at set to null
+    const liveAccountIds = new Set([
+      ...liveSnapshots.map((s) => s.account_id),
+      ...livePosts.map((p) => p.account_id),
+    ]);
+    const refreshedAccounts = this.getItem<Account[]>(STORAGE_KEYS.ACCOUNTS, []);
+    let accountsChanged = false;
+    const sanitizedAccounts = refreshedAccounts.map((acc) => {
+      if (!liveAccountIds.has(acc.id) && acc.last_sync_at !== null) {
+        accountsChanged = true;
+        return { ...acc, last_sync_at: null };
+      }
+      return acc;
+    });
+    if (accountsChanged) {
+      this.setItem(STORAGE_KEYS.ACCOUNTS, sanitizedAccounts);
     }
 
     if (!localStorage.getItem(STORAGE_KEYS.CONFIG)) {
       this.setItem(STORAGE_KEYS.CONFIG, DEFAULT_CONFIG);
+      if (DEFAULT_APIFY_TOKEN) {
+        localStorage.setItem(STORAGE_KEYS.ENV_APIFY_TOKEN, DEFAULT_APIFY_TOKEN);
+      }
     }
   }
 
   public static getConfig(): AppConfig {
     const config = this.getItem<AppConfig>(STORAGE_KEYS.CONFIG, DEFAULT_CONFIG);
     let updated = false;
+
+    const lastSyncedEnvToken = localStorage.getItem(STORAGE_KEYS.ENV_APIFY_TOKEN);
+    if (DEFAULT_APIFY_TOKEN && lastSyncedEnvToken !== DEFAULT_APIFY_TOKEN) {
+      config.apifyApiToken = DEFAULT_APIFY_TOKEN;
+      localStorage.setItem(STORAGE_KEYS.ENV_APIFY_TOKEN, DEFAULT_APIFY_TOKEN);
+      updated = true;
+    }
+
     if (!config.apifyApiToken || config.apifyApiToken.trim() === '') {
       config.apifyApiToken = DEFAULT_CONFIG.apifyApiToken;
       config.isMockMode = false;
@@ -455,8 +473,20 @@ export class StorageService {
     const account = this.getAccount(accountId);
     if (!account) throw new Error('Akun tidak ditemukan.');
 
-    // 1. Check active job
-    const jobs = this.getItem<SyncJob[]>(STORAGE_KEYS.SYNC_JOBS, []);
+    // 1. Check active job (auto-expire stale jobs older than 3 minutes so interrupted runs never block future syncs)
+    const STALE_JOB_MS = 3 * 60 * 1000;
+    const jobs = this.getItem<SyncJob[]>(STORAGE_KEYS.SYNC_JOBS, []).map((j) => {
+      if ((j.status === 'pending' || j.status === 'running') && Date.now() - new Date(j.started_at).getTime() > STALE_JOB_MS) {
+        return {
+          ...j,
+          status: 'failed' as const,
+          error_message: 'Timeout / terputus sebelumnya',
+          completed_at: new Date().toISOString(),
+        };
+      }
+      return j;
+    });
+
     const existingActiveJob = jobs.find(
       (j) => j.account_id === accountId && (j.status === 'pending' || j.status === 'running')
     );
@@ -788,8 +818,8 @@ export class StorageService {
       ledgerEntry.final_charged_usd = 0;
       throw err;
     } finally {
-      this.setItem(STORAGE_KEYS.SYNC_JOBS, jobs);
-      this.setItem(STORAGE_KEYS.USAGE_LEDGER, ledger);
+      this.setItem(STORAGE_KEYS.SYNC_JOBS, jobs.slice(0, 100));
+      this.setItem(STORAGE_KEYS.USAGE_LEDGER, ledger.slice(0, 100));
     }
 
     return this.getDashboardData(accountId);
@@ -800,8 +830,12 @@ export class StorageService {
    */
   public static async triggerSyncAll(
     onProgress?: (accountName: string, current: number, total: number, username?: string, stepMsg?: string) => void
-  ): Promise<void> {
+  ): Promise<{ succeeded: number; failed: number; total: number; errorMessage?: string }> {
     const accounts = this.getAccounts();
+    let succeeded = 0;
+    let failed = 0;
+    let lastErrorMessage: string | undefined;
+
     for (let i = 0; i < accounts.length; i++) {
       const acc = accounts[i];
       onProgress?.(acc.display_name, i + 1, accounts.length, acc.username, 'Memulai...');
@@ -809,10 +843,25 @@ export class StorageService {
         await this.triggerSync(acc.id, (subMsg) => {
           onProgress?.(acc.display_name, i + 1, accounts.length, acc.username, subMsg);
         });
+        succeeded++;
       } catch (err: unknown) {
+        failed++;
+        lastErrorMessage = err instanceof Error ? err.message : 'Gagal sinkronisasi';
         console.warn(`Gagal sinkronisasi @${acc.username}:`, err);
+
+        // Stop immediately on account-wide Apify errors (quota exceeded / invalid token)
+        if (err instanceof ApifyError && (err.code === 'QUOTA_EXCEEDED' || err.code === 'UNAUTHORIZED')) {
+          break;
+        }
       }
     }
+
+    return {
+      succeeded,
+      failed,
+      total: accounts.length,
+      errorMessage: lastErrorMessage,
+    };
   }
 
   /**

@@ -182,8 +182,26 @@ export const PostsTable: React.FC<PostsTableProps> = ({
 
   if (posts.length === 0) {
     return (
-      <div id="postingan-terbaru" className="bg-white border-2 border-slate-900 rounded-3xl p-8 text-center shadow-[4px_4px_0px_#0f172a]">
-        <p className="text-sm font-bold text-slate-600">Belum ada postingan yang tersimpan untuk akun ini.</p>
+      <div id="postingan-terbaru" className="bg-white border-2 border-slate-900 rounded-3xl overflow-hidden shadow-[5px_5px_0px_#0f172a] card-lift animate-fade-in-up [animation-delay:280ms]">
+        <div className="p-4 sm:p-6 border-b-2 border-slate-900 bg-white flex items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center space-x-2.5">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                {title}
+              </h3>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC72C] text-slate-950 font-black border border-slate-900 shadow-2xs rotate-[-1deg]">
+                0 Konten
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1 font-medium">
+              {subtitle}
+            </p>
+          </div>
+        </div>
+        <div className="p-8 text-center bg-amber-50/20">
+          <p className="text-sm font-bold text-slate-700">Belum ada postingan yang dimuat (0 konten).</p>
+          <p className="text-xs text-slate-500 mt-1">Semua metrik views, likes, komentar, share, dan ER bernilai 0 hingga data diambil.</p>
+        </div>
       </div>
     );
   }
@@ -207,37 +225,39 @@ export const PostsTable: React.FC<PostsTableProps> = ({
         </div>
 
         {/* Search, Filter & Sort Controls: Saweria Pop Pills */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-2.5">
           {/* Search Input Pill */}
-          <div className="relative w-full sm:w-auto">
+          <div className="relative w-full sm:w-44 lg:w-48">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari caption..."
-              className="pl-9 pr-3.5 py-2 rounded-2xl bg-white border-2 border-slate-900 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-hidden focus:bg-amber-50/50 shadow-[2px_2px_0px_#0f172a] w-full sm:w-48 transition"
+              className="pl-9 pr-3.5 py-2 rounded-2xl bg-white border-2 border-slate-900 text-xs font-bold text-slate-900 placeholder-slate-400 focus:outline-hidden focus:bg-amber-50/50 shadow-[2px_2px_0px_#0f172a] w-full transition"
             />
           </div>
 
-          <div className="flex items-center space-x-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {/* Type Filter Pills */}
-            <div className="grid grid-cols-3 sm:flex items-center space-x-0 sm:space-x-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs font-bold flex-1 sm:flex-initial">
+            <div className="inline-flex items-center gap-1 bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-[11px] sm:text-xs font-bold flex-1 sm:flex-initial">
               <button
+                type="button"
                 onClick={() => setFilterType('all')}
-                className={`px-3 py-1.5 rounded-xl transition-all duration-150 text-center cursor-pointer btn-bounce ${
+                className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-150 text-center whitespace-nowrap cursor-pointer btn-bounce ${
                   filterType === 'all'
-                    ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                    ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
                     : 'text-slate-700 hover:text-slate-950'
                 }`}
               >
                 Semua
               </button>
               <button
+                type="button"
                 onClick={() => setFilterType('video')}
-                className={`px-2.5 py-1.5 rounded-xl transition-all duration-150 flex items-center justify-center space-x-1 cursor-pointer btn-bounce ${
+                className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl transition-all duration-150 flex items-center justify-center space-x-1 whitespace-nowrap cursor-pointer btn-bounce ${
                   filterType === 'video'
-                    ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                    ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
                     : 'text-slate-700 hover:text-slate-950'
                 }`}
               >
@@ -245,10 +265,11 @@ export const PostsTable: React.FC<PostsTableProps> = ({
                 <span>Video</span>
               </button>
               <button
+                type="button"
                 onClick={() => setFilterType('slideshow')}
-                className={`px-2.5 py-1.5 rounded-xl transition-all duration-150 flex items-center justify-center space-x-1 cursor-pointer btn-bounce ${
+                className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl transition-all duration-150 flex items-center justify-center space-x-1 whitespace-nowrap cursor-pointer btn-bounce ${
                   filterType === 'slideshow'
-                    ? 'bg-slate-950 text-amber-300 font-black shadow-xs scale-[1.02]'
+                    ? 'bg-slate-950 text-amber-300 font-black shadow-xs'
                     : 'text-slate-700 hover:text-slate-950'
                 }`}
               >
@@ -274,7 +295,7 @@ export const PostsTable: React.FC<PostsTableProps> = ({
             </div>
 
             {/* View Mode Switcher (Grid vs Table) */}
-            <div className="hidden sm:inline-flex items-center bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs">
+            <div className="hidden sm:inline-flex items-center bg-amber-50/80 border-2 border-slate-900 p-1 rounded-2xl shadow-[2px_2px_0px_#0f172a] text-xs shrink-0">
               <button
                 onClick={() => setViewMode('table')}
                 className={`p-1.5 rounded-xl transition-all duration-150 cursor-pointer btn-bounce ${

@@ -10,6 +10,83 @@ export const DEFAULT_RESULTS_PER_PAGE = 10;
 export const MAX_CHARGE_PER_RUN_USD = 0.05;
 export const ESTIMATED_COST_PER_RUN_USD = 0.03; // ~10 items at $3/1000 items
 
+export type ApifyErrorCode = 'QUOTA_EXCEEDED' | 'UNAUTHORIZED' | 'RATE_LIMITED' | 'TIMEOUT' | 'UNKNOWN';
+
+export class ApifyError extends Error {
+  public readonly code: ApifyErrorCode;
+  public readonly status?: number;
+
+  constructor(message: string, code: ApifyErrorCode = 'UNKNOWN', status?: number) {
+    super(message);
+    this.name = 'ApifyError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export interface ApifyAccountLimits {
+  monthlyUsageUsd: number;
+  maxMonthlyUsageUsd: number;
+  cycleStartAt: string | null;
+  cycleEndAt: string | null;
+  isLimitReached: boolean;
+}
+
+function createTimeoutSignal(ms: number): AbortSignal | undefined {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return AbortSignal.timeout(ms);
+  }
+  return undefined;
+}
+
+function parseApifyErrorResponse(status: number, rawText: string): ApifyError {
+  let errorType = '';
+  let errorMessage = rawText;
+
+  try {
+    const parsed = JSON.parse(rawText);
+    errorType = parsed?.error?.type || '';
+    errorMessage = parsed?.error?.message || rawText;
+  } catch {
+    // Keep rawText
+  }
+
+  if (
+    status === 403 &&
+    (errorType === 'platform-feature-disabled' ||
+      /monthly usage/i.test(errorMessage) ||
+      /Free plan/i.test(errorMessage))
+  ) {
+    return new ApifyError(
+      'Kuota Apify Free Plan ($5.00/bulan) sudah habis untuk siklus saat ini. Ganti API Token Apify di Pengaturan atau aktifkan Mode Simulasi.',
+      'QUOTA_EXCEEDED',
+      status
+    );
+  }
+
+  if (status === 401 || errorType === 'user-or-token-not-found' || /token/i.test(errorType)) {
+    return new ApifyError(
+      'Apify API Token tidak valid atau telah dicabut. Periksa token Anda di Pengaturan -> API & Database.',
+      'UNAUTHORIZED',
+      status
+    );
+  }
+
+  if (status === 429) {
+    return new ApifyError(
+      'Terlalu banyak permintaan ke Apify (Rate Limit). Tunggu beberapa saat lalu coba lagi.',
+      'RATE_LIMITED',
+      status
+    );
+  }
+
+  return new ApifyError(
+    `Gagal menghubungi Apify (${status}): ${errorMessage.slice(0, 180)}`,
+    'UNKNOWN',
+    status
+  );
+}
+
 export interface ApifyActorRunResponse {
   data: {
     id: string;
@@ -85,6 +162,32 @@ export function buildApifyInput(username: string, resultsLimit = DEFAULT_RESULTS
 }
 
 /**
+ * Check Apify account monthly usage & limits
+ */
+export async function getApifyAccountLimits(apiToken: string): Promise<ApifyAccountLimits | null> {
+  if (!apiToken) return null;
+  try {
+    const response = await fetch(
+      `https://api.apify.com/v2/users/me/limits?token=${encodeURIComponent(apiToken)}`,
+      { signal: createTimeoutSignal(10000) }
+    );
+    if (!response.ok) return null;
+    const json = await response.json();
+    const monthlyUsageUsd = Number(json?.data?.current?.monthlyUsageUsd ?? 0);
+    const maxMonthlyUsageUsd = Number(json?.data?.limits?.maxMonthlyUsageUsd ?? 5);
+    return {
+      monthlyUsageUsd,
+      maxMonthlyUsageUsd,
+      cycleStartAt: json?.data?.monthlyUsageCycle?.startAt || null,
+      cycleEndAt: json?.data?.monthlyUsageCycle?.endAt || null,
+      isLimitReached: maxMonthlyUsageUsd > 0 && monthlyUsageUsd >= maxMonthlyUsageUsd,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Trigger an asynchronous Apify Actor run
  */
 export async function startApifyRun(
@@ -93,7 +196,7 @@ export async function startApifyRun(
   webhookUrl?: string
 ): Promise<{ runId: string; datasetId: string; startedAt: string }> {
   if (!apiToken) {
-    throw new Error('Apify API Token belum dikonfigurasi.');
+    throw new ApifyError('Apify API Token belum dikonfigurasi.', 'UNAUTHORIZED');
   }
 
   const inputPayload = buildApifyInput(username);
@@ -111,20 +214,29 @@ export async function startApifyRun(
       ]
     : undefined;
 
-  const response = await fetch(url.toString(), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      ...inputPayload,
-      ...(webhooks ? { webhooks } : {}),
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url.toString(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...inputPayload,
+        ...(webhooks ? { webhooks } : {}),
+      }),
+      signal: createTimeoutSignal(25000),
+    });
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'TimeoutError') {
+      throw new ApifyError('Koneksi ke server Apify timeout. Periksa jaringan Anda lalu coba lagi.', 'TIMEOUT');
+    }
+    throw new ApifyError('Tidak dapat terhubung ke server Apify. Periksa koneksi internet Anda.', 'UNKNOWN');
+  }
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Gagal memulai Apify run (${response.status}): ${errorText}`);
+    throw parseApifyErrorResponse(response.status, errorText);
   }
 
   const result: ApifyActorRunResponse = await response.json();
@@ -140,10 +252,11 @@ export async function startApifyRun(
  */
 export async function getApifyRunStatus(apiToken: string, runId: string): Promise<ApifyActorRunResponse['data']> {
   const url = `https://api.apify.com/v2/actor-runs/${runId}?token=${apiToken}`;
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: createTimeoutSignal(20000) });
 
   if (!response.ok) {
-    throw new Error(`Gagal memeriksa status run Apify: ${response.statusText}`);
+    const errorText = await response.text().catch(() => response.statusText);
+    throw parseApifyErrorResponse(response.status, errorText);
   }
 
   const result: ApifyActorRunResponse = await response.json();
@@ -155,10 +268,11 @@ export async function getApifyRunStatus(apiToken: string, runId: string): Promis
  */
 export async function fetchApifyDatasetItems(apiToken: string, datasetId: string): Promise<ApifyScrapedItem[]> {
   const url = `https://api.apify.com/v2/datasets/${datasetId}/items?token=${apiToken}&format=json`;
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: createTimeoutSignal(25000) });
 
   if (!response.ok) {
-    throw new Error(`Gagal mengambil dataset Apify: ${response.statusText}`);
+    const errorText = await response.text().catch(() => response.statusText);
+    throw parseApifyErrorResponse(response.status, errorText);
   }
 
   const items: ApifyScrapedItem[] = await response.json();

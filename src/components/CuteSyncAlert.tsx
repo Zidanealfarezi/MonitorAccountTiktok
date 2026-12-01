@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Clock, ChevronDown, ChevronUp, X, Radio } from 'lucide-react';
+import { Sparkles, Clock, ChevronDown, ChevronUp, X, Radio, AlertTriangle, Settings } from 'lucide-react';
 
 export interface CuteSyncAlertProps {
   isOpen: boolean;
   isSyncing: boolean;
   type: 'all' | 'single' | 'auto';
+  status?: 'syncing' | 'success' | 'error';
+  errorMessage?: string;
   currentAccountName?: string;
   currentUsername?: string;
   currentIndex?: number;
   totalAccounts?: number;
   stepMessage?: string;
   onDismiss?: () => void;
+  onOpenApiSettings?: () => void;
 }
 
 // Helper to clean up technical messages into friendly text
@@ -37,17 +40,21 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
   isOpen,
   isSyncing,
   type,
+  status = 'syncing',
+  errorMessage,
   currentAccountName = '',
   currentUsername = '',
   currentIndex = 1,
   totalAccounts = 1,
   stepMessage = 'Menghubungkan ke penyedia data...',
   onDismiss,
+  onOpenApiSettings,
 }) => {
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [showFinished, setShowFinished] = useState(false);
+  const [showError, setShowError] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
   const prevSyncingRef = useRef(isSyncing);
@@ -60,22 +67,35 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
       dismissTimerRef.current = null;
     }
     setShowFinished(false);
+    setShowError(false);
     setIsDismissed(true);
     onDismiss?.();
   };
 
   // Sync state transitions
   useEffect(() => {
-    if (isSyncing) {
+    if (isSyncing || status === 'syncing') {
       // When a new sync starts: reset dismiss state
       setIsDismissed(false);
+      setIsMinimized(false);
       setShowFinished(false);
+      setShowError(false);
       if (dismissTimerRef.current) {
         clearTimeout(dismissTimerRef.current);
         dismissTimerRef.current = null;
       }
-    } else if (prevSyncingRef.current && !isSyncing) {
+    } else if (status === 'error' || errorMessage) {
+      setIsDismissed(false);
+      setIsMinimized(false);
+      setShowFinished(false);
+      setShowError(true);
+      if (dismissTimerRef.current) {
+        clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
+    } else if ((prevSyncingRef.current && !isSyncing) || status === 'success') {
       // Sync just finished successfully: trigger cute celebration
+      setShowError(false);
       setShowFinished(true);
       dismissTimerRef.current = setTimeout(() => {
         handleClose();
@@ -88,7 +108,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
         clearTimeout(dismissTimerRef.current);
       }
     };
-  }, [isSyncing]);
+  }, [isSyncing, status, errorMessage]);
 
   // Rotate cute quotes every 3.5 seconds
   useEffect(() => {
@@ -115,7 +135,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
 
   // If dismissed or inactive, render nothing
   if (isDismissed) return null;
-  if (!isOpen && !showFinished) return null;
+  if (!isOpen && !showFinished && !showError) return null;
 
   // Calculate percentage
   const total = Math.max(totalAccounts, 1);
@@ -170,11 +190,21 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 relative z-10">
           <div className="flex items-center space-x-2">
             <span className="flex h-2.5 w-2.5 relative">
-              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${showFinished ? 'bg-emerald-400' : 'bg-blue-400'}`} />
-              <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${showFinished ? 'bg-emerald-500' : 'bg-blue-600'}`} />
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  showError ? 'bg-rose-400' : showFinished ? 'bg-emerald-400' : 'bg-blue-400'
+                }`}
+              />
+              <span
+                className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                  showError ? 'bg-rose-600' : showFinished ? 'bg-emerald-500' : 'bg-blue-600'
+                }`}
+              />
             </span>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
-              {showFinished
+              {showError
+                ? 'Pengambilan Data Gagal'
+                : showFinished
                 ? 'Sinkronisasi Selesai'
                 : type === 'auto'
                 ? 'Auto-Sync Sedang Berjalan'
@@ -192,7 +222,7 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
             </div>
 
             {/* Minimize Button */}
-            {!showFinished && (
+            {!showFinished && !showError && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -222,7 +252,51 @@ export const CuteSyncAlert: React.FC<CuteSyncAlertProps> = ({
         </div>
 
         {/* Content Body */}
-        {showFinished ? (
+        {showError ? (
+          /* Clear Error State */
+          <div className="py-3.5 space-y-3 relative z-10 animate-scale-in">
+            <div className="flex items-start space-x-3">
+              <div className="w-11 h-11 rounded-2xl bg-rose-100 border-2 border-slate-900 flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#0f172a]">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h4 className="text-sm font-black text-slate-900">
+                  Gagal Tarik Data {currentUsername ? `@${currentUsername}` : ''}
+                </h4>
+                <p className="text-xs text-rose-700 font-semibold mt-1 leading-relaxed break-words">
+                  {errorMessage || 'Terjadi kendala saat menghubungi penyedia data Apify.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              {onOpenApiSettings && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleClose();
+                    onOpenApiSettings();
+                  }}
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#FFC72C] hover:bg-[#FFB800] text-slate-950 text-xs font-black border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] cursor-pointer btn-tactile"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>Pengaturan API / Mode Demo</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleClose();
+                }}
+                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-bold border-2 border-slate-900 cursor-pointer btn-tactile"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        ) : showFinished ? (
           /* Celebratory Completion Screen */
           <div className="py-4 text-center space-y-3 relative z-10 animate-scale-in">
             <div className="relative inline-block">

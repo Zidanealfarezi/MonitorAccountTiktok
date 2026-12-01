@@ -6,7 +6,7 @@
 // Format numbers into compact form (e.g. 1.2M, 45.6K) or full Indonesian format
 export function formatCompactNumber(value: number | null | undefined): string {
   if (value === null || value === undefined) {
-    return 'Belum tersedia';
+    return '0';
   }
 
   if (value < 0) return '-' + formatCompactNumber(Math.abs(value));
@@ -26,7 +26,7 @@ export function formatCompactNumber(value: number | null | undefined): string {
 // Format exact integer with thousand separators (e.g. 1.245.900)
 export function formatExactNumber(value: number | null | undefined): string {
   if (value === null || value === undefined) {
-    return 'Belum tersedia';
+    return '0';
   }
   return value.toLocaleString('id-ID');
 }
@@ -139,7 +139,7 @@ export function calculateEngagementRate(
 
 export function formatEngagementRate(rate: number | null | undefined): string {
   if (rate === null || rate === undefined) {
-    return 'Belum tersedia';
+    return '0.00%';
   }
   return `${rate.toFixed(2)}%`;
 }
@@ -149,7 +149,7 @@ export function formatEngagementRate(rate: number | null | undefined): string {
  */
 export function formatGrowth(value: number | null | undefined): { text: string; isPositive: boolean; isZero: boolean } {
   if (value === null || value === undefined) {
-    return { text: 'Belum ada data pembanding', isPositive: false, isZero: true };
+    return { text: '0', isPositive: false, isZero: true };
   }
 
   if (value > 0) {

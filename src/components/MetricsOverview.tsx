@@ -20,17 +20,16 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
   posts,
 }) => {
   // Aggregate views for the monitored batch
-  let totalViews: number | null = null;
-  if (posts.length > 0) {
-    totalViews = posts.reduce((sum, p) => sum + (p.current_play_count ?? 0), 0);
-  }
+  const totalViews = posts.length > 0
+    ? posts.reduce((sum, p) => sum + (p.current_play_count ?? 0), 0)
+    : 0;
 
-  const growth = formatGrowth(followersDiff);
+  const growth = formatGrowth(followersDiff ?? 0);
 
   // Smooth Count-Up animations
-  const animatedFans = useCountUp(latestSnapshot?.fans);
-  const animatedHeart = useCountUp(latestSnapshot?.heart);
-  const animatedVideos = useCountUp(latestSnapshot?.video_count);
+  const animatedFans = useCountUp(latestSnapshot?.fans ?? 0);
+  const animatedHeart = useCountUp(latestSnapshot?.heart ?? 0);
+  const animatedVideos = useCountUp(latestSnapshot?.video_count ?? 0);
   const animatedViews = useCountUp(totalViews);
 
   return (
@@ -38,15 +37,15 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
       {/* 1. Followers - Hero Saweria Golden Amber Card */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 border-2 border-slate-900 p-3.5 sm:p-5 text-slate-950 shadow-[4px_4px_0px_#0f172a] flex flex-col justify-between card-tactile-lift active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-200 group animate-fade-in-up">
         {/* Playful retro Saweria corner sticker */}
-        <div className="absolute -top-1 -right-1">
-          <div className="bg-slate-950 text-amber-300 text-[9px] font-black uppercase px-2 py-0.5 rounded-bl-xl border-b border-l border-slate-900 flex items-center space-x-1 shadow-2xs">
+        <div className="absolute top-0 right-0 z-10">
+          <div className="bg-slate-950 text-amber-300 text-[9px] font-black uppercase px-2.5 py-0.5 rounded-bl-xl border-b border-l border-slate-900 flex items-center space-x-1 shadow-2xs">
             <Sparkles className="w-2.5 h-2.5 text-amber-300 animate-spin" />
             <span>Utama</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] sm:text-xs font-black text-slate-900 uppercase tracking-wider">
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="text-[11px] sm:text-xs font-black text-slate-900 uppercase tracking-wider leading-tight">
             Followers Akun
           </span>
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-950 text-amber-300 border border-slate-900 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-110 group-hover:rotate-[-6deg] transition-all duration-200">
@@ -59,26 +58,24 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
             <span className="text-xl sm:text-3xl font-black tracking-tight font-mono transition-all text-slate-950">
               {formatCompactNumber(animatedFans)}
             </span>
-            {followersDiff !== null && followersDiff !== undefined && (
-              <span className="inline-flex items-center space-x-0.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-slate-950 text-amber-300 border border-slate-900 animate-scale-in shadow-2xs">
-                {growth.isZero ? (
-                  <>
-                    <Minus className="w-2 sm:w-2.5 h-2 sm:h-2.5" />
-                    <span>0</span>
-                  </>
-                ) : growth.isPositive ? (
-                  <>
-                    <TrendingUp className="w-2 sm:w-2.5 h-2 sm:h-2.5" />
-                    <span>{growth.text}</span>
-                  </>
-                ) : (
-                  <>
-                    <TrendingDown className="w-2 sm:w-2.5 h-2 sm:h-2.5" />
-                    <span>{growth.text}</span>
-                  </>
-                )}
-              </span>
-            )}
+            <span className="inline-flex items-center space-x-0.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-slate-950 text-amber-300 border border-slate-900 animate-scale-in shadow-2xs">
+              {growth.isZero ? (
+                <>
+                  <Minus className="w-2 sm:w-2.5 h-2 sm:h-2.5" />
+                  <span>0</span>
+                </>
+              ) : growth.isPositive ? (
+                <>
+                  <TrendingUp className="w-2 sm:w-2.5 h-2 sm:h-2.5" />
+                  <span>{growth.text}</span>
+                </>
+              ) : (
+                <>
+                  <TrendingDown className="w-2 sm:w-2.5 h-2 sm:h-2.5" />
+                  <span>{growth.text}</span>
+                </>
+              )}
+            </span>
           </div>
           <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-900/80 font-bold truncate">
             Riwayat akumulasi pengikut
@@ -88,8 +85,8 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
 
       {/* 2. Total Likes Profil (Saweria Neo-Brutal Pop Card) */}
       <div className="rounded-2xl bg-white border-2 border-slate-900 p-3.5 sm:p-5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex flex-col justify-between group transition-all duration-200 animate-fade-in-up [animation-delay:60ms]">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] sm:text-xs font-bold text-slate-600 tracking-wide">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] sm:text-xs font-bold text-slate-600 tracking-wide leading-tight">
             Total Likes Profil
           </span>
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-rose-100 text-rose-600 border-2 border-slate-900 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-[6deg] transition-all duration-200">
@@ -109,8 +106,8 @@ export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
 
       {/* 3. Total Video Profil (Saweria Neo-Brutal Pop Card) */}
       <div className="rounded-2xl bg-white border-2 border-slate-900 p-3.5 sm:p-5 shadow-[3px_3px_0px_#0f172a] card-tactile-lift active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex flex-col justify-between group transition-all duration-200 animate-fade-in-up [animation-delay:120ms]">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] sm:text-xs font-bold text-slate-600 tracking-wide">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] sm:text-xs font-bold text-slate-600 tracking-wide leading-tight">
             Total Video Profil
           </span>
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-100 text-amber-700 border-2 border-slate-900 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-[-6deg] transition-all duration-200">
